@@ -15,7 +15,7 @@ import {
   PlanEstudio,
   RegistroAnimo,
 } from '../common/models/focusstudy.model';
-import { diasHasta, textoDias } from '../common/utils';
+import { diasHasta, fechaISO, textoDias } from '../common/utils';
 
 @Injectable({ providedIn: 'root' })
 export class DataService {
@@ -35,6 +35,14 @@ export class DataService {
       .filter((x) => x.dias !== null && x.dias <= 7)
       .sort((a, b) => (a.dias as number) - (b.dias as number))
       .map((x) => x.e),
+  );
+
+  /** ¿Hay alguna sesión de estudio de hoy sin contestar? */
+  readonly haySesionPendiente = computed(() =>
+    this.examenes().some(
+      (e) =>
+        e.estado === 'En preparación' && e.sesiones?.some((s) => s.fecha === fechaISO() && s.estado === 'pendiente'),
+    ),
   );
 
   constructor() {
@@ -151,7 +159,7 @@ export class DataService {
     if (e.estado === 'Finalizado') return 'final';
     if (e.estado === 'En espera') return 'espera';
     const d = diasHasta(e.fecha);
-    if (d !== null && d <= 3) return 'urgente';
+    if (d !== null && d <= 1) return 'urgente';
     if (d !== null && d <= 7) return 'semana';
     return 'normal';
   }
@@ -206,6 +214,7 @@ export class DataService {
     datos: Pick<Examen, 'asignaturaId' | 'nombre' | 'evaluacion' | 'fecha' | 'peso' | 'notaMinima'> & {
       duracionMin?: number | null;
       minutosDia?: number | null;
+      sesiones?: Examen['sesiones'];
     },
   ): Promise<string> {
     const nuevo = {

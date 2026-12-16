@@ -10,7 +10,8 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
-import { COLORES, EVALUACIONES, Evaluacion } from '../../common/models/focusstudy.model';
+import { COLORES, EVALUACIONES, Evaluacion, Sesion } from '../../common/models/focusstudy.model';
+import { fechaISO, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 
 /** Si Firestore no responde a tiempo, deja de esperar y lanza un error. */
@@ -51,6 +52,48 @@ export class NuevoExamenPage {
   notaMinima: number | null = 5;
   duracionMin: number | null = null;
   minutosDia: number | null = null;
+
+  // Días de estudio
+  semana = [
+    { n: 1, t: 'L' },
+    { n: 2, t: 'M' },
+    { n: 3, t: 'X' },
+    { n: 4, t: 'J' },
+    { n: 5, t: 'V' },
+    { n: 6, t: 'S' },
+    { n: 0, t: 'D' },
+  ];
+  diasElegidos: number[] = [];
+  horaEstudio = '17:00';
+  sesiones: Sesion[] = [];
+  formatoFecha = formatoFecha;
+
+  alternarDia(n: number) {
+    this.diasElegidos = this.diasElegidos.includes(n)
+      ? this.diasElegidos.filter((d) => d !== n)
+      : [...this.diasElegidos, n];
+    this.generarSesiones();
+  }
+
+  /** Crea una sesión por cada día elegido, desde hoy hasta el día antes del examen. */
+  generarSesiones(cambiarHoras = false) {
+    const horas = new Map(cambiarHoras ? [] : this.sesiones.map((s) => [s.fecha, s.hora]));
+    const lista: Sesion[] = [];
+    const noPuedo = new Set(this.data.plan().diasNo);
+    const d = new Date();
+    for (let i = 0; this.fecha && i < 366 && fechaISO(d) < this.fecha; i++) {
+      const f = fechaISO(d);
+      if (this.diasElegidos.includes(d.getDay()) && !noPuedo.has(f)) {
+        lista.push({ fecha: f, hora: horas.get(f) ?? this.horaEstudio, estado: 'pendiente' });
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    this.sesiones = lista;
+  }
+
+  quitarSesion(s: Sesion) {
+    this.sesiones = this.sesiones.filter((x) => x !== s);
+  }
 
   colores = COLORES;
   creandoAsignatura = signal(false);
@@ -105,6 +148,7 @@ export class NuevoExamenPage {
           notaMinima: min,
           duracionMin: this.duracionMin ? Number(this.duracionMin) : null,
           minutosDia: this.minutosDia ? Number(this.minutosDia) : null,
+          sesiones: this.sesiones,
         }),
       );
       await this.router.navigate(['/detalle-examen', id], { queryParams: { filtro: 'Todos' }, replaceUrl: true });

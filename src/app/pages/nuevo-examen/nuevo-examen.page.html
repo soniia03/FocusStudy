@@ -19,39 +19,152 @@
       </ion-select>
       <ion-button fill="clear" size="small" (click)="creandoAsignatura.set(true)">+ Nueva asignatura</ion-button>
     } @else {
-      <ion-input label="Nombre de la asignatura" labelPlacement="stacked" fill="outline" name="nuevaNombre" placeholder="Ej: Bases de datos" [(ngModel)]="nuevaNombre"></ion-input>
-      <ion-input label="Profesor/a" labelPlacement="stacked" fill="outline" name="nuevaProfesor" [(ngModel)]="nuevaProfesor"></ion-input>
+      <ion-input
+        label="Nombre de la asignatura"
+        labelPlacement="stacked"
+        fill="outline"
+        name="nuevaNombre"
+        placeholder="Ej: Bases de datos"
+        [(ngModel)]="nuevaNombre"
+      ></ion-input>
+      <ion-input
+        label="Profesor/a"
+        labelPlacement="stacked"
+        fill="outline"
+        name="nuevaProfesor"
+        [(ngModel)]="nuevaProfesor"
+      ></ion-input>
       <p class="etiqueta">Color de la asignatura</p>
       <div class="colores">
         @for (c of colores; track c) {
-          <button type="button" class="color" [class.elegido]="nuevaColor() === c" [style.background]="c" (click)="nuevaColor.set(c)" [attr.aria-label]="'Color ' + c"></button>
+          <button
+            type="button"
+            class="color"
+            [class.elegido]="nuevaColor() === c"
+            [style.background]="c"
+            (click)="nuevaColor.set(c)"
+            [attr.aria-label]="'Color ' + c"
+          ></button>
         }
       </div>
-      <ion-button fill="clear" size="small" color="medium" (click)="creandoAsignatura.set(false)">Usar una asignatura que ya tengo</ion-button>
+      <ion-button fill="clear" size="small" color="medium" (click)="creandoAsignatura.set(false)"
+      >Usar una asignatura que ya tengo</ion-button
+      >
       <p class="ayuda">Se guardará junto con el examen. Después podrás colocarla en tu horario.</p>
     }
 
     <h3 class="subtitulo">Examen</h3>
-    <ion-input label="Nombre del examen" labelPlacement="stacked" fill="outline" name="nombre" placeholder="Ej: Tema 3 - Bases de datos" [(ngModel)]="nombre"></ion-input>
+    <ion-input
+      label="Nombre del examen"
+      labelPlacement="stacked"
+      fill="outline"
+      name="nombre"
+      placeholder="Ej: Tema 3 - Bases de datos"
+      [(ngModel)]="nombre"
+    ></ion-input>
 
-    <ion-select label="Evaluación" labelPlacement="stacked" fill="outline" interface="popover" name="evaluacion" [(ngModel)]="evaluacion">
+    <ion-select
+      label="Evaluación"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      name="evaluacion"
+      [(ngModel)]="evaluacion"
+    >
       @for (ev of evaluaciones; track ev) {
         <ion-select-option [value]="ev">{{ ev }}</ion-select-option>
       }
     </ion-select>
 
-    <ion-input label="Fecha del examen" labelPlacement="stacked" fill="outline" type="date" name="fecha" [(ngModel)]="fecha"></ion-input>
+    <ion-input
+      label="Fecha del examen"
+      labelPlacement="stacked"
+      fill="outline"
+      type="date"
+      name="fecha"
+      [(ngModel)]="fecha"
+      (ngModelChange)="generarSesiones()"
+    ></ion-input>
 
     <div class="dos-col">
-      <ion-input label="Cuánto cuesta (% de la nota)" labelPlacement="stacked" fill="outline" type="number" inputmode="decimal" min="0" max="100" name="peso" placeholder="40" [(ngModel)]="peso"></ion-input>
-      <ion-input label="Nota mínima para aprobar" labelPlacement="stacked" fill="outline" type="number" inputmode="decimal" min="0" max="10" step="0.1" name="min" [(ngModel)]="notaMinima"></ion-input>
+      <ion-input
+        label="Cuánto cuesta (% de la nota)"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        max="100"
+        name="peso"
+        placeholder="40"
+        [(ngModel)]="peso"
+      ></ion-input>
+      <ion-input
+        label="Nota mínima para aprobar"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        max="10"
+        step="0.1"
+        name="min"
+        [(ngModel)]="notaMinima"
+      ></ion-input>
     </div>
 
     <div class="dos-col">
-      <ion-input label="¿Cuánto dura el examen? (min)" labelPlacement="stacked" fill="outline" type="number" inputmode="numeric" min="0" name="duracion" placeholder="90" [(ngModel)]="duracionMin"></ion-input>
-      <ion-input label="Estudio al día (min)" labelPlacement="stacked" fill="outline" type="number" inputmode="numeric" min="0" name="minDia" placeholder="45" [(ngModel)]="minutosDia"></ion-input>
+      <ion-input
+        label="¿Cuánto dura el examen? (min)"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        name="duracion"
+        placeholder="90"
+        [(ngModel)]="duracionMin"
+      ></ion-input>
+      <ion-input
+        label="Estudio al día (min)"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        name="minDia"
+        placeholder="45"
+        [(ngModel)]="minutosDia"
+      ></ion-input>
     </div>
-    <p class="nota-pie">Con esto te prepararemos el Pomodoro y el plan de estudio. Luego marcas en «Plan de estudio» qué días puedes estudiar.</p>
+
+    <h3 class="subtitulo">¿Cuándo puedes estudiar?</h3>
+    <p class="etiqueta">Elige los días de la semana</p>
+    <div class="dias-estudio">
+      @for (d of semana; track d.n) {
+        <button type="button" [class.elegido]="diasElegidos.includes(d.n)" (click)="alternarDia(d.n)">{{ d.t }}</button>
+      }
+    </div>
+    <ion-input
+      label="A qué hora"
+      labelPlacement="stacked"
+      fill="outline"
+      type="time"
+      name="horaEstudio"
+      [(ngModel)]="horaEstudio"
+      (ngModelChange)="generarSesiones(true)"
+    ></ion-input>
+
+    @if (diasElegidos.length && !fecha) {
+      <p class="nota-pie">Pon la fecha del examen para ver tus días.</p>
+    } @for (s of sesiones; track s.fecha) {
+    <div class="fila-sesion">
+      <span>{{ formatoFecha(s.fecha) }}</span>
+      <input type="time" [name]="'hora-' + s.fecha" [(ngModel)]="s.hora" aria-label="Hora de este día" />
+      <button type="button" class="quitar" (click)="quitarSesion(s)" aria-label="Quitar este día">✕</button>
+    </div>
+  }
+    <p class="nota-pie">Puedes cambiar la hora de cada día o quitarlo. El día que toque te avisará la campana.</p>
 
     <ion-button expand="block" color="dark" [disabled]="guardando()" (click)="guardar()">
       {{ guardando() ? 'Guardando…' : 'CREAR EXAMEN' }}

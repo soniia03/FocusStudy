@@ -2,6 +2,8 @@
 
 <ion-content class="fondo-app">
   <div class="contenedor">
+    <app-sesiones />
+
     <div class="resumen-avisos">
       <div class="res res-urgente"><b>{{ cuantos('urgente') }}</b><span>Urgentes</span></div>
       <div class="res res-semana"><b>{{ cuantos('semana') }}</b><span>Esta semana</span></div>
@@ -19,22 +21,31 @@
 
     <div class="orden">
       <span>Ordenar por fecha:</span>
-      <button type="button" class="chip" [class.activo]="orden() === 'asc'" (click)="orden.set('asc')">Más cercanos primero</button>
-      <button type="button" class="chip" [class.activo]="orden() === 'desc'" (click)="orden.set('desc')">Más lejanos primero</button>
+      <button type="button" class="chip" [class.activo]="orden() === 'asc'" (click)="orden.set('asc')">
+        Más cercanos primero
+      </button>
+      <button type="button" class="chip" [class.activo]="orden() === 'desc'" (click)="orden.set('desc')">
+        Más lejanos primero
+      </button>
     </div>
 
     <div class="lista-avisos">
       @for (e of lista(); track e.id) {
-        <a class="aviso-grande" [attr.data-nivel]="data.nivelAviso(e)" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: filtro() }">
+        <a
+          class="aviso-grande"
+          [attr.data-nivel]="data.nivelAviso(e)"
+          [routerLink]="['/detalle-examen', e.id]"
+          [queryParams]="{ filtro: filtro() }"
+        >
           <span class="aviso-icono"><ion-icon [name]="data.iconoAviso(e)"></ion-icon></span>
           <span class="aviso-texto">
-            <strong>{{ e.nombre }}</strong>
-            <small>
-              <i class="punto" [style.background]="data.color(e.asignaturaId)"></i>
-              {{ data.nombreAsignatura(e.asignaturaId) }} · {{ fecha(e.fecha) }}
-            </small>
-            <em>{{ data.aviso(e) }}</em>
-          </span>
+          <strong>{{ e.nombre }}</strong>
+          <small>
+            <i class="punto" [style.background]="data.color(e.asignaturaId)"></i>
+            {{ data.nombreAsignatura(e.asignaturaId) }} · {{ fecha(e.fecha) }}
+          </small>
+          <em>{{ data.aviso(e) }}</em>
+        </span>
           <span class="aviso-cuenta">{{ data.cuentaAviso(e) }}</span>
         </a>
       }

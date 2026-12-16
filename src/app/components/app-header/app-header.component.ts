@@ -17,6 +17,7 @@ import {
 import { DataService } from '../../services/data.service';
 import { textoDias, diasHasta } from '../../common/utils';
 import { AvatarComponent } from '../avatar/avatar.component';
+import { SesionesComponent } from '../sesiones/sesiones.component';
 
 /**
  * Cabecera única para toda la app:
@@ -43,6 +44,7 @@ import { AvatarComponent } from '../avatar/avatar.component';
     IonItem,
     IonLabel,
     AvatarComponent,
+    SesionesComponent,
   ],
   template: `
     <ion-header class="ion-no-border">
@@ -59,7 +61,7 @@ import { AvatarComponent } from '../avatar/avatar.component';
           @if (campana()) {
             <ion-button (click)="abrirCampana($event)" aria-label="Avisos" class="btn-campana">
               <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
-              @if (data.proximos().length > 0) {
+              @if (data.proximos().length > 0 || data.haySesionPendiente()) {
                 <span class="punto"></span>
               }
             </ion-button>
@@ -71,9 +73,15 @@ import { AvatarComponent } from '../avatar/avatar.component';
       </ion-toolbar>
     </ion-header>
 
-    <ion-popover [isOpen]="campanaAbierta()" [event]="evento()" (didDismiss)="campanaAbierta.set(false)">
+    <ion-popover
+      class="popover-campana"
+      [isOpen]="campanaAbierta()"
+      [event]="evento()"
+      (didDismiss)="campanaAbierta.set(false)"
+    >
       <ng-template>
         <ion-content>
+          <app-sesiones />
           <ion-list lines="full">
             @if (data.proximos().length === 0) {
               <ion-item lines="none"><ion-label>No tienes exámenes cerca. ¡Todo al día!</ion-label></ion-item>

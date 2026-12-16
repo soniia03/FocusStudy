@@ -5,12 +5,13 @@ import { DataService } from '../../services/data.service';
 import { FILTROS, Filtro } from '../../common/models/focusstudy.model';
 import { diasHasta, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { SesionesComponent } from '../../components/sesiones/sesiones.component';
 
 @Component({
   selector: 'app-notificaciones',
   templateUrl: './notificaciones.page.html',
   standalone: true,
-  imports: [RouterLink, IonContent, IonIcon, AppHeaderComponent],
+  imports: [RouterLink, IonContent, IonIcon, AppHeaderComponent, SesionesComponent],
 })
 export class NotificacionesPage {
   protected data = inject(DataService);

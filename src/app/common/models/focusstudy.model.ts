@@ -59,7 +59,15 @@ export interface Examen {
   duracionMin?: number | null;
   /** Minutos al día que quieres dedicar a esta asignatura para este examen. */
   minutosDia?: number | null;
+  /** Días y horas en los que vas a estudiar para este examen. */
+  sesiones?: Sesion[];
   creado: number;
+}
+
+export interface Sesion {
+  fecha: string; // yyyy-mm-dd
+  hora: string; // hh:mm
+  estado: 'pendiente' | 'aceptada' | 'cancelada';
 }
 
 export interface Horario {
