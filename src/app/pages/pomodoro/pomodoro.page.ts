@@ -1,9 +1,11 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
 import { IaService } from '../../services/ia.service';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { EstudioComponent } from '../../components/estudio/estudio.component';
 
 type Fase = 'inicio' | 'trabajando' | 'pregunta' | 'respuesta' | 'descanso' | 'fin';
 type Mood = 'concentrado' | 'enfadado' | 'contento' | 'esperando' | 'descanso';
@@ -12,11 +14,13 @@ type Mood = 'concentrado' | 'enfadado' | 'contento' | 'esperando' | 'descanso';
   selector: 'app-pomodoro',
   templateUrl: './pomodoro.page.html',
   standalone: true,
-  imports: [FormsModule, IonContent, AppHeaderComponent],
+  imports: [FormsModule, IonContent, AppHeaderComponent, EstudioComponent],
 })
 export class PomodoroPage implements OnDestroy {
   protected data = inject(DataService);
   private ia = inject(IaService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   // Ajustes (por defecto 25 min de trabajo y 5 de descanso; se recuerdan)
   trabajoMin = this.leer('fs-pomo-trabajo', 25);
@@ -37,12 +41,22 @@ export class PomodoroPage implements OnDestroy {
   private onVisible = () => this.visibilidad();
 
   constructor() {
+    // Si venimos de la ficha del examen, ya llegan el examen y la tarea elegidos.
+    const q = this.route.snapshot.queryParamMap;
+    this.examenId = q.get('examen') ?? '';
+    this.tarea = q.get('tarea') ?? '';
+    if (this.examenId && this.tarea)
+      this.mensaje.set(`Vamos con ${this.tarea}. Lee la teoría, practica con las fichas y dale a empezar.`);
     document.addEventListener('visibilitychange', this.onVisible);
   }
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.onVisible);
     this.parar();
+  }
+
+  examenActual() {
+    return this.data.examenes().find((e) => e.id === this.examenId);
   }
 
   examenesActivos = computed(() => this.data.examenes().filter((e) => e.estado !== 'Finalizado'));
@@ -86,6 +100,13 @@ export class PomodoroPage implements OnDestroy {
   }
 
   async responder(r: 'si' | 'casi' | 'no') {
+    // Con un examen elegido, tras responder te llevamos a su ficha para marcar el checklist.
+    if (this.examenId) {
+      await this.router.navigate(['/detalle-examen', this.examenId], {
+        queryParams: { pomo: r, tarea: this.tarea.trim() || null },
+      });
+      return;
+    }
     this.fase.set('respuesta');
     const respaldo =
       r === 'si'
@@ -109,6 +130,10 @@ Motívala y sugiere si hacer el descanso de ${this.descansoMin} min.`,
       respaldo,
     );
     this.mensaje.set(texto);
+  }
+
+  irFicha(id: string) {
+    void this.router.navigate(['/detalle-examen', id]);
   }
 
   empezarDescanso() {

@@ -74,6 +74,21 @@
         </p>
       }
 
+      @if (pomo(); as r) {
+        <section class="seccion">
+          <h3>Pomodoro terminado</h3>
+          <p>
+            @if (r === 'si') { ¡Genial! Has acabado{{ tareaPomo() ? ' «' + tareaPomo() + '»' : '' }}. }
+            @else if (r === 'casi') { Casi lo tienes{{ tareaPomo() ? ' («' + tareaPomo() + '»)' : '' }}. }
+            @else { No te dio tiempo{{ tareaPomo() ? ' con «' + tareaPomo() + '»' : '' }}, no pasa nada. }
+            Marca en el checklist lo que ya has repasado.
+          </p>
+          <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id, tarea: tareaPomo() || null }">
+            VOLVER AL POMODORO
+          </ion-button>
+        </section>
+      }
+
       @if (examen()!.estado !== 'Finalizado') {
         <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">
           ESTUDIAR CON POMODORO
@@ -166,11 +181,35 @@
         @if (examen()!.documentos.length === 0) {
           <p class="ayuda">Sin documentos.</p>
         }
+        @if (archivo(); as f) {
+          @if (guardado()) {
+            <p class="ayuda" role="status">✓ Guardado</p>
+          } @else if (!subiendo()) {
+            <p class="ayuda" role="status">No se pudo guardar en la nube, pero puedes estudiar con «{{ f.name }}».</p>
+          }
+          @if (editable()) {
+            <div class="campo-simple">
+              <label for="d-dificultad">¿Cuánto te cuesta este examen?</label>
+              <select id="d-dificultad" name="dificultad" [value]="dificultad()" (change)="cambiarDificultad($any($event.target).value)">
+                @for (d of dificultades; track d) {
+                  <option [value]="d" [selected]="d === dificultad()">{{ d }}</option>
+                }
+              </select>
+            </div>
+            <p class="ayuda">Con esto adaptamos la teoría y las fichas a la asignatura y a ti.</p>
+            <ion-button expand="block" [disabled]="preparando() || subiendo()" (click)="estudiar()">
+              {{ preparando() ? 'Preparando tu estudio…' : 'ESTUDIAR CON POMODORO' }}
+            </ion-button>
+            @if (errorEstudio()) {
+              <p class="ayuda" role="alert">{{ errorEstudio() }}</p>
+            }
+          }
+        }
         @if (editable()) {
           <label class="btn-subir">
             <ion-icon name="cloud-upload-outline"></ion-icon>
             {{ subiendo() ? 'Subiendo…' : 'Subir documento' }}
-            <input type="file" hidden [disabled]="subiendo()" (change)="subirDocumento($event)" />
+            <input type="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" [disabled]="subiendo()" (change)="subirDocumento($event)" />
           </label>
         }
       </section>

@@ -98,5 +98,12 @@
         <div class="pomo-acciones"><button type="button" class="principal" (click)="otroPomodoro()">Otro Pomodoro</button></div>
       }
     }
+
+    @if (examenActual(); as ex) {
+      <app-estudio [examen]="ex" modo="pomodoro"></app-estudio>
+      <div class="pomo-acciones">
+        <button type="button" (click)="irFicha(ex.id)">Ir a la ficha del examen</button>
+      </div>
+    }
   </div>
 </ion-content>

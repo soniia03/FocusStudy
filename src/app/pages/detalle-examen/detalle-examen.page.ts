@@ -11,7 +11,8 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
-import { FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
+import { EstudioService } from '../../services/estudio.service';
+import { DIFICULTADES, FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
 import { diasHasta, fmtNota, formatoFecha, mensajeNota, textoDias } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
@@ -37,9 +38,14 @@ export class DetalleExamenPage {
   private router = inject(Router);
   private alerta = inject(AlertController);
   private toast = inject(ToastController);
+  private estudio = inject(EstudioService);
 
   private params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   private query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+
+  /** Si vienes de un Pomodoro terminado: 'si' | 'casi' | 'no' y la tarea que hacías. */
+  pomo = computed(() => this.query().get('pomo'));
+  tareaPomo = computed(() => this.query().get('tarea') ?? '');
 
   id = computed(() => this.params().get('id') ?? '');
   filtro = computed<Filtro>(() => {
@@ -67,6 +73,14 @@ export class DetalleExamenPage {
   nuevaTarea = '';
   notasTxt = signal('');
   subiendo = signal(false);
+  /** Se enciende tras subir un documento para mostrar "Guardado" y el botón de Pomodoro. */
+  guardado = signal(false);
+  /** Último documento subido: se queda en memoria para que la IA prepare el estudio con él. */
+  archivo = signal<File | null>(null);
+  preparando = signal(false);
+  errorEstudio = signal('');
+  dificultades = DIFICULTADES;
+  dificultad = signal<string>('Normal');
 
   private cargadoId = '';
 
@@ -84,6 +98,10 @@ export class DetalleExamenPage {
           this.notasTxt.set(e.notas);
           this.mostrandoReal.set(false);
           this.notaRealTxt.set(null);
+          this.dificultad.set(e.dificultad ?? 'Normal');
+          this.archivo.set(null);
+          this.guardado.set(false);
+          this.errorEstudio.set('');
         }
       });
     });
@@ -152,14 +170,46 @@ export class DetalleExamenPage {
       return;
     }
     this.subiendo.set(true);
+    this.guardado.set(false);
+    this.errorEstudio.set('');
+    // El archivo se queda en memoria: aunque falle Firebase Storage, se puede estudiar con él.
+    this.archivo.set(file);
     try {
       const doc = await this.data.subirDocumento(e.id, file);
       await this.guardar({ documentos: [...e.documentos, doc] });
+      this.guardado.set(true);
+      await this.aviso('Guardado ✓');
     } catch (err) {
       console.error(err);
-      await this.aviso('No se pudo subir el archivo (¿está activado Firebase Storage?)');
+      await this.aviso(
+        'No se pudo guardar en la nube (¿está activado Firebase Storage?), pero puedes estudiar con este archivo',
+      );
     } finally {
       this.subiendo.set(false);
+    }
+  }
+
+  cambiarDificultad(valor: string) {
+    this.dificultad.set(valor);
+    const e = this.examen();
+    if (e) void this.guardar({ dificultad: valor });
+  }
+
+  /** Prepara la guía y las fichas con el documento subido (como si fuera el PDF del temario) y abre el Pomodoro. */
+  async estudiar() {
+    const e = this.examen();
+    const file = this.archivo();
+    if (!e || !file || this.preparando()) return;
+    this.errorEstudio.set('');
+    this.preparando.set(true);
+    try {
+      const tema = await this.estudio.preparar(e, file, this.dificultad());
+      await this.router.navigate(['/pomodoro'], { queryParams: { examen: e.id, tarea: tema } });
+    } catch (err) {
+      console.error(err);
+      this.errorEstudio.set('Error: ' + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      this.preparando.set(false);
     }
   }
 
