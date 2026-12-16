@@ -212,6 +212,8 @@ export class DataService {
   // ---------- Exámenes ----------
   async crearExamen(
     datos: Pick<Examen, 'asignaturaId' | 'nombre' | 'evaluacion' | 'fecha' | 'peso' | 'notaMinima'> & {
+      formato?: string;
+      dificultad?: string;
       duracionMin?: number | null;
       minutosDia?: number | null;
       sesiones?: Examen['sesiones'];

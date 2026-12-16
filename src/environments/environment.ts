@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  recaptchaKey: '6LdpikkuAAAAANDjG9QUVRdXuwvR7K91Vud1vh3c',
   firebaseConfig: {
     apiKey: 'AIzaSyA5hgmX0HDLeqsYbgAhcbmNKKkRz6mW1N4',
     authDomain: 'focusstudyfinal.firebaseapp.com',

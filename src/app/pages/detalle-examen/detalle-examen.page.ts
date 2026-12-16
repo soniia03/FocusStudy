@@ -14,12 +14,22 @@ import { DataService } from '../../services/data.service';
 import { FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
 import { diasHasta, fmtNota, formatoFecha, mensajeNota, textoDias } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { EstudioComponent } from '../../components/estudio/estudio.component';
 
 @Component({
   selector: 'app-detalle-examen',
   templateUrl: './detalle-examen.page.html',
   standalone: true,
-  imports: [FormsModule, RouterLink, IonContent, IonButton, IonIcon, IonProgressBar, AppHeaderComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    IonContent,
+    IonButton,
+    IonIcon,
+    IonProgressBar,
+    AppHeaderComponent,
+    EstudioComponent,
+  ],
 })
 export class DetalleExamenPage {
   protected data = inject(DataService);

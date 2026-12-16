@@ -10,7 +10,14 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
-import { COLORES, EVALUACIONES, Evaluacion, Sesion } from '../../common/models/focusstudy.model';
+import {
+  COLORES,
+  DIFICULTADES,
+  EVALUACIONES,
+  Evaluacion,
+  FORMATOS,
+  Sesion,
+} from '../../common/models/focusstudy.model';
 import { fechaISO, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 
@@ -44,6 +51,10 @@ export class NuevoExamenPage {
 
   evaluaciones = EVALUACIONES;
 
+  formatos = FORMATOS;
+  dificultades = DIFICULTADES;
+  formato: string = FORMATOS[0];
+  dificultad: string = DIFICULTADES[1];
   asignaturaId = '';
   nombre = '';
   evaluacion: Evaluacion = EVALUACIONES[0];
@@ -144,6 +155,8 @@ export class NuevoExamenPage {
           nombre: this.nombre.trim(),
           evaluacion: this.evaluacion,
           fecha: this.fecha,
+          formato: this.formato,
+          dificultad: this.dificultad,
           peso,
           notaMinima: min,
           duracionMin: this.duracionMin ? Number(this.duracionMin) : null,

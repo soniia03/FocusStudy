@@ -74,6 +74,12 @@
         </p>
       }
 
+      @if (examen()!.estado !== 'Finalizado') {
+        <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">
+          ESTUDIAR CON POMODORO
+        </ion-button>
+      }
+
       <!-- Nota que piensas sacar -->
       <section class="seccion">
         <h3>Nota que piensas sacar</h3>
@@ -81,24 +87,11 @@
           <div class="nota-pensada" [class.rojo]="!pensadaVerde()" [class.verde]="pensadaVerde()">
             <strong>{{ fmtNota(pensada()) }}</strong>
           </div>
-          <input
-            class="rango"
-            type="range"
-            min="0"
-            max="10"
-            step="0.5"
-            [value]="pensada()"
-            (input)="pensada.set(+$any($event.target).value)"
-            aria-label="Nota que piensas sacar"
-          />
+          <input class="rango" type="range" min="0" max="10" step="0.5" [value]="pensada()" (input)="pensada.set(+$any($event.target).value)" aria-label="Nota que piensas sacar" />
           <p class="mensaje-nota" [class.rojo]="!pensadaVerde()" [class.verde]="pensadaVerde()">{{ mensaje() }}</p>
           <ion-button expand="block" color="dark" (click)="confirmarPensada()">YA ESTÁ: ESA ES MI NOTA</ion-button>
         } @else {
-          <div
-            class="nota-pensada"
-            [class.rojo]="(examen()!.notaPensada ?? 0) < 5"
-            [class.verde]="(examen()!.notaPensada ?? 0) >= 5"
-          >
+          <div class="nota-pensada" [class.rojo]="(examen()!.notaPensada ?? 0) < 5" [class.verde]="(examen()!.notaPensada ?? 0) >= 5">
             <strong>{{ fmtNota(examen()!.notaPensada) }}</strong>
           </div>
         }
@@ -112,24 +105,15 @@
             <ion-button expand="block" color="success" (click)="mostrandoReal.set(true)">YA TENGO MI NOTA</ion-button>
           } @else {
             <div class="nota-real-form">
-              <input
-                class="input-nota"
-                type="number"
-                min="0"
-                max="10"
-                step="0.1"
-                inputmode="decimal"
-                placeholder="0 - 10"
-                [value]="notaRealTxt() ?? ''"
-                (input)="notaRealTxt.set($any($event.target).value === '' ? null : +$any($event.target).value)"
-                aria-label="Nota real"
-              />
+              <input class="input-nota" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 - 10" [value]="notaRealTxt() ?? ''" (input)="notaRealTxt.set($any($event.target).value === '' ? null : +$any($event.target).value)" aria-label="Nota real" />
               <ion-button color="success" (click)="registrarReal()">ENVIAR</ion-button>
               <ion-button fill="clear" color="medium" (click)="mostrandoReal.set(false)">Cancelar</ion-button>
             </div>
           }
         </section>
       }
+
+      <app-estudio [examen]="examen()!"></app-estudio>
 
       <!-- Checklist -->
       <section class="seccion">
@@ -194,14 +178,7 @@
       <!-- Notas -->
       <section class="seccion">
         <h3>Notas</h3>
-        <textarea
-          class="area-notas"
-          rows="4"
-          placeholder="Apuntes rápidos, dudas, qué entra…"
-          [value]="notasTxt()"
-          (input)="notasTxt.set($any($event.target).value)"
-          (blur)="guardarNotas()"
-        ></textarea>
+        <textarea class="area-notas" rows="4" placeholder="Apuntes rápidos, dudas, qué entra…" [value]="notasTxt()" (input)="notasTxt.set($any($event.target).value)" (blur)="guardarNotas()"></textarea>
       </section>
 
       <ion-button expand="block" fill="clear" color="danger" (click)="eliminar()">

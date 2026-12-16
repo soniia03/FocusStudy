@@ -41,7 +41,28 @@ export interface Documento {
   ruta: string;
 }
 
+export const FORMATOS = ['Tipo test', 'Desarrollo', 'Problemas', 'Oral'] as const;
+export const DIFICULTADES = ['Me cuesta poco', 'Normal', 'Me cuesta mucho'] as const;
+
+export interface Tema {
+  titulo: string;
+  explicacion: string;
+  pomodoros: number;
+}
+
+export interface Ficha {
+  pregunta: string;
+  opciones: string[]; // vacío si no es tipo test
+  correcta: number;
+  respuesta: string;
+  fallada?: boolean;
+}
+
 export interface Examen {
+  formato?: string;
+  dificultad?: string;
+  guia?: Tema[];
+  fichas?: Ficha[];
   id: string;
   asignaturaId: string;
   nombre: string;
@@ -55,7 +76,7 @@ export interface Examen {
   notas: string;
   notaPensada: number | null;
   notaReal: number | null;
-  /** Cuánto dura el examen (minutos). Servirá para el Pomodoro y la futura IA. */
+  /** Cuánto dura el examen (minutos). */
   duracionMin?: number | null;
   /** Minutos al día que quieres dedicar a esta asignatura para este examen. */
   minutosDia?: number | null;
