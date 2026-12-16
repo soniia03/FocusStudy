@@ -1,0 +1,105 @@
+<app-header titulo="Inicio" [campana]="true"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    <div class="saludo">
+      <app-avatar [tam]="72" />
+      <h2>¡Hola, {{ auth.perfil()?.nombre || 'Usuario' }}!</h2>
+      <p>Bienvenido de nuevo a FocusStudy</p>
+    </div>
+
+    <div class="cal-cabecera">
+      <h3>{{ nombreMes() }}</h3>
+      <div>
+        <button type="button" class="btn-flecha" (click)="cambiarMes(-1)" aria-label="Mes anterior">
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+        <button type="button" class="btn-flecha" (click)="cambiarMes(1)" aria-label="Mes siguiente">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="cal-semana"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+
+    <div class="cal-grid">
+      @for (c of celdas(); track $index) {
+        <button
+          type="button"
+          class="dia"
+          [class.vacio]="!c.fecha"
+          [class.hoy]="c.hoy"
+          [class.sel]="diaSel() === c.fecha && !!c.fecha"
+          [disabled]="!c.fecha"
+          (click)="elegirDia(c)"
+        >
+          <span class="dia-num">{{ c.numero || '' }}</span>
+          <span class="dia-marcas">
+            @for (e of c.examenes; track e.id) {
+              @if (e.estado === 'Finalizado' && e.notaReal !== null) {
+                <b class="nota-mini" [class.rojo]="notaBaja(e)">{{ fmtNota(e.notaReal) }}</b>
+              } @else {
+                <i class="punto-color" [style.background]="data.color(e.asignaturaId)"></i>
+              }
+            }
+          </span>
+        </button>
+      }
+    </div>
+
+    @if (diaSel()) {
+      <div class="panel-dia">
+        <h4>{{ formatoFecha(diaSel()!) }}</h4>
+        @if (examenesDia().length === 0) {
+          <p class="vacio">No hay exámenes este día.</p>
+        }
+        @for (e of examenesDia(); track e.id) {
+          <a class="fila-examen" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: 'Todos' }">
+            <span class="barra-color" [style.background]="data.color(e.asignaturaId)"></span>
+            <span class="fila-texto">
+              <strong>{{ e.nombre }}</strong>
+              <small>{{ data.nombreAsignatura(e.asignaturaId) }} · {{ e.evaluacion }}</small>
+            </span>
+            <span class="estado" [attr.data-estado]="e.estado">{{ e.estado }}</span>
+            @if (e.estado === 'Finalizado') {
+              <b class="nota-fila" [class.rojo]="notaBaja(e)">{{ fmtNota(e.notaReal) }}</b>
+            }
+          </a>
+        }
+      </div>
+    }
+
+    <div class="contadores">
+      <a class="contador" [routerLink]="['/lista-examenes', 'En preparación']">
+        <ion-icon name="document-text-outline" class="c-azul"></ion-icon>
+        <strong>{{ data.contar('En preparación') }}</strong>
+        <span>En preparación</span>
+      </a>
+      <a class="contador" [routerLink]="['/lista-examenes', 'En espera']">
+        <ion-icon name="hourglass-outline" class="c-naranja"></ion-icon>
+        <strong>{{ data.contar('En espera') }}</strong>
+        <span>En espera</span>
+      </a>
+      <a class="contador" [routerLink]="['/lista-examenes', 'Finalizado']">
+        <ion-icon name="checkmark-circle-outline" class="c-verde"></ion-icon>
+        <strong>{{ data.contar('Finalizado') }}</strong>
+        <span>Finalizados</span>
+      </a>
+    </div>
+
+    <div class="atajos">
+      <a class="atajo" routerLink="/lista-examenes/Todos">
+        <ion-icon name="calendar-outline" class="c-azul"></ion-icon><span>Mis exámenes</span>
+      </a>
+      <a class="atajo" routerLink="/asignaturas">
+        <ion-icon name="school-outline" class="c-morado"></ion-icon><span>Asignaturas</span>
+      </a>
+      <a class="atajo" routerLink="/horario">
+        <ion-icon name="time-outline" class="c-verde"></ion-icon><span>Mi horario</span>
+      </a>
+      <a class="atajo" routerLink="/nuevo-examen">
+        <ion-icon name="add-circle-outline" class="c-naranja"></ion-icon><span>Nuevo examen</span>
+      </a>
+    </div>
+  </div>
+</ion-content>

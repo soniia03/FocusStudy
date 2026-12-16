@@ -1,0 +1,89 @@
+<app-header titulo="Asignatura"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    @if (!asignatura()) {
+      <p class="vacio">No se encontró esta asignatura.</p>
+      <a class="btn-grande" routerLink="/asignaturas">Volver a mis asignaturas</a>
+    } @else {
+      <div class="paginacion">
+        <a class="btn-volver" routerLink="/asignaturas">
+          <ion-icon name="arrow-back-outline"></ion-icon> Volver a asignaturas
+        </a>
+        @if (lista().length > 1 && indice() >= 0) {
+          <div class="pag-ctrl">
+            <button type="button" class="btn-flecha" [disabled]="indice() === 0" (click)="ir(-1)" aria-label="Asignatura anterior">
+              <ion-icon name="chevron-back-outline"></ion-icon>
+            </button>
+            <span>{{ indice() + 1 }} / {{ lista().length }}</span>
+            <button type="button" class="btn-flecha" [disabled]="indice() === lista().length - 1" (click)="ir(1)" aria-label="Asignatura siguiente">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="ficha-cab">
+        <span class="franja-h" [style.background]="asignatura()!.color"></span>
+        <h2>{{ asignatura()!.nombre }}</h2>
+        <p class="t-asig">Profesor/a: {{ asignatura()!.profesor || 'sin indicar' }}</p>
+        <div class="chips-info">
+          <span class="chip-info">{{ examenesAsignatura().length }} exámenes</span>
+          @if (media() !== null) {
+            <span class="chip-info" [class.rojo]="notaBaja(media())" [class.verde]="!notaBaja(media())">Media {{ fmtNota(media()) }}</span>
+          }
+          @if (!colocada()) {
+            <span class="chip-info pendiente">Pendiente de colocar en el horario</span>
+          }
+        </div>
+        <div class="acciones-fila">
+          <ion-button fill="outline" size="small" color="dark" (click)="editando.set(!editando())">
+            {{ editando() ? 'Cerrar' : 'Editar' }}
+          </ion-button>
+          @if (!colocada()) {
+            <ion-button fill="outline" size="small" color="warning" routerLink="/horario">Colocar en horario</ion-button>
+          }
+          <ion-button fill="clear" size="small" color="danger" (click)="eliminar()">Eliminar</ion-button>
+        </div>
+        @if (editando()) {
+          <app-asignatura-form [asignatura]="asignatura()" (guardado)="editando.set(false)" (cancelado)="editando.set(false)" />
+        }
+      </div>
+
+      <h3 class="subtitulo">Evaluaciones</h3>
+      <ion-accordion-group [multiple]="true">
+        @for (ev of evaluaciones; track ev) {
+          <ion-accordion [value]="ev">
+            <ion-item slot="header">
+              <ion-label>{{ ev }}</ion-label>
+              <span class="chip-n">{{ deEvaluacion(ev).length }}</span>
+            </ion-item>
+            <div slot="content" class="acordeon-cuerpo">
+              @if (deEvaluacion(ev).length === 0) {
+                <p class="ayuda">Sin exámenes en esta evaluación.</p>
+              }
+              @for (e of visibles(ev); track e.id) {
+                <a class="fila-examen" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: 'Todos' }">
+                  <span class="fila-texto">
+                    <strong>{{ e.nombre }}</strong>
+                    <small>{{ fecha(e.fecha) }} · vale {{ e.peso }} % · mínimo {{ fmtNota(e.notaMinima) }}</small>
+                    <small>
+                      Pensada: <b>{{ fmtNota(e.notaPensada) }}</b> ·
+                      Nota: <b [class.rojo]="e.notaReal !== null && notaBaja(e.notaReal)" [class.verde]="e.notaReal !== null && !notaBaja(e.notaReal)">{{ fmtNota(e.notaReal) }}</b>
+                    </small>
+                  </span>
+                  <span class="estado" [attr.data-estado]="e.estado">{{ e.estado }}</span>
+                </a>
+              }
+              @if (masOcultos(ev) > 0) {
+                <button type="button" class="btn-vermas" (click)="alternarVerMas(ev)">
+                  {{ expandidas()[ev] ? 'Ver menos' : 'Ver más (' + masOcultos(ev) + ')' }}
+                </button>
+              }
+            </div>
+          </ion-accordion>
+        }
+      </ion-accordion-group>
+    }
+  </div>
+</ion-content>

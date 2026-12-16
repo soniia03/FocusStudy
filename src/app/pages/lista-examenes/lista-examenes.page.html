@@ -1,0 +1,46 @@
+<app-header titulo="Mis exámenes" [campana]="true"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    <div class="chips">
+      @for (f of filtros; track f) {
+        <button type="button" class="chip" [class.activo]="filtro() === f" (click)="filtro.set(f)">
+          {{ etiqueta(f) }} <span class="chip-n">{{ data.contar(f) }}</span>
+        </button>
+      }
+    </div>
+
+    <p class="ayuda">Ordenados por fecha: arriba lo que antes tienes que estudiar.</p>
+
+    <div class="rejilla">
+      @for (e of lista(); track e.id) {
+        <a class="tarjeta-examen" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: filtro() }">
+          <span class="franja" [style.background]="data.color(e.asignaturaId)"></span>
+          <div class="tarjeta-cuerpo">
+            <p class="t-asig">{{ data.nombreAsignatura(e.asignaturaId) }} · {{ e.evaluacion }}</p>
+            <h3>{{ e.nombre }}</h3>
+            <div class="fila-meta">
+              <span class="estado" [attr.data-estado]="e.estado">{{ e.estado }}</span>
+              <span class="fecha">{{ fecha(e.fecha) }}</span>
+            </div>
+            @if (e.estado !== 'Finalizado') {
+              <p class="dias" [class.urgente]="urgente(e.fecha, e.estado)">{{ dias(e.fecha) }}</p>
+            }
+            <div class="progreso-txt">
+              <span>Progreso de preparación</span><span>{{ data.progreso(e) }}%</span>
+            </div>
+            <ion-progress-bar [value]="data.progreso(e) / 100"></ion-progress-bar>
+          </div>
+        </a>
+      }
+    </div>
+
+    @if (lista().length === 0) {
+      <p class="vacio">No hay exámenes en este filtro.</p>
+    }
+
+    <a class="btn-grande" routerLink="/nuevo-examen">
+      <ion-icon name="add-circle-outline"></ion-icon> CREAR NUEVO EXAMEN
+    </a>
+  </div>
+</ion-content>

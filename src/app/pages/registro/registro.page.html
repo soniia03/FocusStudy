@@ -1,0 +1,46 @@
+<ion-content class="fondo-acceso">
+  <div class="acceso-pagina">
+    <div class="acceso-movil">
+      <header class="acceso-barra">
+        <a routerLink="/login" aria-label="Volver a iniciar sesión"><ion-icon name="arrow-back-outline"></ion-icon></a>
+        <h2>Crear cuenta</h2>
+      </header>
+
+      <section class="acceso-cuerpo">
+        <h1>Crea tu cuenta</h1>
+        <p class="sub">Empieza a organizar tus exámenes</p>
+
+        <form (ngSubmit)="registrar()" class="acceso-form">
+          <label class="et" for="reg-nombre">Nombre</label>
+          <ion-input id="reg-nombre" class="campo" fill="outline" name="nombre" placeholder="Laura" autocomplete="name" aria-label="Nombre" [(ngModel)]="nombre"></ion-input>
+
+          <label class="et" for="reg-email">Correo electrónico</label>
+          <ion-input id="reg-email" class="campo" fill="outline" type="email" name="email" placeholder="laura@correo.com" autocomplete="email" aria-label="Correo electrónico" [(ngModel)]="email"></ion-input>
+
+          <label class="et" for="reg-pass">Contraseña</label>
+          <ion-input id="reg-pass" class="campo" fill="outline" type="password" name="password" placeholder="••••••••" autocomplete="new-password" aria-label="Contraseña" [(ngModel)]="password">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+          <small class="pista" [class.bien]="password.length >= 6">
+            {{ password.length >= 6 ? '✓ Contraseña válida' : 'Mínimo 6 caracteres' }}
+          </small>
+
+          <label class="et" for="reg-repetir">Confirmar contraseña</label>
+          <ion-input id="reg-repetir" class="campo" fill="outline" type="password" name="repetir" placeholder="••••••••" autocomplete="new-password" aria-label="Confirmar contraseña" [(ngModel)]="repetir">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+
+          @if (error()) {
+            <p class="aviso-error">{{ error() }}</p>
+          }
+
+          <ion-button class="btn-principal" expand="block" type="submit" [disabled]="cargando()">
+            {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }}
+          </ion-button>
+        </form>
+
+        <p class="pie-acceso">¿Ya tienes cuenta? <a class="enlace-teal fuerte" routerLink="/login">Inicia sesión</a></p>
+      </section>
+    </div>
+  </div>
+</ion-content>

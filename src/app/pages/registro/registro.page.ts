@@ -1,0 +1,48 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { IonButton, IonContent, IonIcon, IonInput, IonInputPasswordToggle } from '@ionic/angular/standalone';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-registro',
+  templateUrl: './registro.page.html',
+  standalone: true,
+  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonInput, IonInputPasswordToggle, IonButton],
+})
+export class RegistroPage {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  nombre = '';
+  email = '';
+  password = '';
+  repetir = '';
+  error = signal('');
+  cargando = signal(false);
+
+  async registrar() {
+    if (!this.nombre.trim() || !this.email.trim() || !this.password) {
+      this.error.set('Rellena nombre, correo y contraseña.');
+      return;
+    }
+    if (this.password.length < 6) {
+      this.error.set('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+    if (this.password !== this.repetir) {
+      this.error.set('Las contraseñas no coinciden.');
+      return;
+    }
+    this.error.set('');
+    this.cargando.set(true);
+    try {
+      await this.auth.registrar(this.nombre, this.email, this.password);
+      await this.router.navigate(['/usuario'], { replaceUrl: true });
+    } catch (e) {
+      this.error.set(this.auth.mensajeError(e));
+    } finally {
+      this.cargando.set(false);
+    }
+  }
+}

@@ -1,0 +1,37 @@
+<app-header titulo="Notificaciones"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    <div class="chips">
+      @for (f of filtros; track f) {
+        <button type="button" class="chip" [class.activo]="filtro() === f" (click)="filtro.set(f)">
+          {{ etiqueta(f) }} <span class="chip-n">{{ data.contar(f) }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="orden">
+      <span>Ordenar por fecha:</span>
+      <button type="button" class="chip" [class.activo]="orden() === 'asc'" (click)="orden.set('asc')">Más cercanos primero</button>
+      <button type="button" class="chip" [class.activo]="orden() === 'desc'" (click)="orden.set('desc')">Más lejanos primero</button>
+    </div>
+
+    <div class="lista-avisos">
+      @for (e of lista(); track e.id) {
+        <a class="aviso" [class.urgente]="urgente(e.fecha, e.estado)" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: filtro() }">
+          <span class="barra-color" [style.background]="data.color(e.asignaturaId)"></span>
+          <span class="fila-texto">
+            <strong>{{ e.nombre }}</strong>
+            <small>{{ data.nombreAsignatura(e.asignaturaId) }} · {{ fecha(e.fecha) }}</small>
+            <em>{{ data.aviso(e) }}</em>
+          </span>
+          <span class="estado" [attr.data-estado]="e.estado">{{ e.estado }}</span>
+        </a>
+      }
+    </div>
+
+    @if (lista().length === 0) {
+      <p class="vacio">No hay notificaciones en este filtro.</p>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,49 @@
+<app-header titulo="Mi usuario" [campana]="true"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    <div class="perfil-cab">
+      <button type="button" class="avatar-btn" (click)="opcionesFoto(camara, galeria)" aria-label="Cambiar foto de perfil">
+        <app-avatar [tam]="120" />
+        <span class="avatar-camara"><ion-icon name="camera-outline"></ion-icon></span>
+      </button>
+      @if (guardando()) {
+        <p class="ayuda">Guardando foto…</p>
+      }
+      <h2>{{ auth.perfil()?.nombre }}</h2>
+      <p>{{ auth.perfil()?.email }}</p>
+
+      <input #camara type="file" accept="image/*" capture="user" hidden (change)="fotoElegida($event)" />
+      <input #galeria type="file" accept="image/*" hidden (change)="fotoElegida($event)" />
+    </div>
+
+    <div class="contadores">
+      <a class="contador" [routerLink]="['/lista-examenes', 'En preparación']">
+        <strong>{{ data.contar('En preparación') }}</strong><span>En preparación</span>
+      </a>
+      <a class="contador" [routerLink]="['/lista-examenes', 'En espera']">
+        <strong>{{ data.contar('En espera') }}</strong><span>En espera</span>
+      </a>
+      <a class="contador" [routerLink]="['/lista-examenes', 'Finalizado']">
+        <strong>{{ data.contar('Finalizado') }}</strong><span>Finalizados</span>
+      </a>
+    </div>
+
+    <div class="lista-enlaces">
+      <a routerLink="/asignaturas"><ion-icon name="school-outline"></ion-icon> Mis asignaturas ({{ data.asignaturas().length }})</a>
+      <a routerLink="/lista-examenes/Todos"><ion-icon name="document-text-outline"></ion-icon> Mis exámenes ({{ data.contar('Todos') }})</a>
+      <a routerLink="/horario"><ion-icon name="time-outline"></ion-icon> Mi horario</a>
+      <a routerLink="/nuevo-examen"><ion-icon name="add-circle-outline"></ion-icon> Nuevo examen</a>
+    </div>
+
+    <ion-button expand="block" fill="outline" color="danger" (click)="cerrarSesion()">
+      <ion-icon slot="start" name="log-out-outline"></ion-icon> Cerrar sesión
+    </ion-button>
+  </div>
+
+  @if (viendoFoto()) {
+    <div class="visor" (click)="viendoFoto.set(false)" role="dialog" aria-label="Foto de perfil">
+      <img [src]="auth.perfil()?.foto" alt="Foto de perfil" />
+    </div>
+  }
+</ion-content>

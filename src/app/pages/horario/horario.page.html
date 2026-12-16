@@ -1,0 +1,78 @@
+<app-header titulo="Mi horario">
+  <ion-button (click)="abrirConfig()" aria-label="Configurar horario">
+    <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+  </ion-button>
+</app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor ancho">
+    <p class="ayuda">Toca una celda para colocar una asignatura. Con la rueda ⚙️ configuras horas, duración y recreo.</p>
+
+    <div class="horario">
+      <div class="h-cab"></div>
+      @for (n of nombresDias; track n) {
+        <div class="h-cab">{{ n.slice(0, 3) }}</div>
+      }
+
+      @for (f of filas(); track f.ini) {
+        <div class="h-hora">{{ f.ini }}<br /><small>{{ f.fin }}</small></div>
+        @if (f.tipo === 'recreo') {
+          <div class="h-recreo">Recreo</div>
+        } @else {
+          @for (d of dias; track d) {
+            <button
+              type="button"
+              class="h-celda"
+              [class.llena]="!!asignaturaDe(d, f)"
+              [style.background]="asignaturaDe(d, f)?.color"
+              (click)="elegirCelda(d, f)"
+            >
+              {{ asignaturaDe(d, f)?.nombre || '+' }}
+            </button>
+          }
+        }
+      }
+    </div>
+
+    <h3 class="subtitulo">Pendientes de colocar</h3>
+    @if (pendientes().length === 0) {
+      <p class="ayuda">Todas tus asignaturas están en el horario. 🎉</p>
+    }
+    <div class="chips">
+      @for (a of pendientes(); track a.id) {
+        <a class="chip pendiente" [routerLink]="['/asignatura-detalle', a.id]">
+          <span class="punto-color" [style.background]="a.color"></span> {{ a.nombre }}
+        </a>
+      }
+    </div>
+    <ion-button fill="clear" size="small" routerLink="/asignaturas" [queryParams]="{ nueva: '1' }">+ Nueva asignatura</ion-button>
+  </div>
+
+  <ion-modal [isOpen]="configAbierta()" (didDismiss)="configAbierta.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Configurar horario</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="configAbierta.set(false)">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="formulario">
+          <ion-input label="¿A qué hora empiezas?" labelPlacement="stacked" fill="outline" type="time" name="inicio" [(ngModel)]="cfg.inicio"></ion-input>
+          <ion-input label="¿A qué hora acabas?" labelPlacement="stacked" fill="outline" type="time" name="fin" [(ngModel)]="cfg.fin"></ion-input>
+          <ion-input label="¿Cuánto dura cada clase? (minutos)" labelPlacement="stacked" fill="outline" type="number" inputmode="numeric" name="duracion" [(ngModel)]="cfg.duracion"></ion-input>
+          <ion-toggle name="recreo" [(ngModel)]="cfg.recreo">¿Tienes patio / recreo?</ion-toggle>
+          @if (cfg.recreo) {
+            <div class="dos-col">
+              <ion-input label="Recreo desde" labelPlacement="stacked" fill="outline" type="time" name="ri" [(ngModel)]="cfg.recreoInicio"></ion-input>
+              <ion-input label="Recreo hasta" labelPlacement="stacked" fill="outline" type="time" name="rf" [(ngModel)]="cfg.recreoFin"></ion-input>
+            </div>
+          }
+          <ion-button expand="block" color="dark" (click)="guardarConfig()">GUARDAR</ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

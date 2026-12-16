@@ -1,0 +1,59 @@
+<ion-content class="fondo-acceso">
+  <div class="acceso-pagina">
+    <div class="acceso-movil">
+      <header class="acceso-hero">
+        <img class="hero-logo" src="assets/image/logo_horizontal_oscuro.svg" alt="FocusStudy" />
+        <p>Panel de preparación académica</p>
+      </header>
+
+      <section class="acceso-cuerpo">
+        <h1>Iniciar sesión</h1>
+        <p class="sub">Accede a tus fichas de examen</p>
+
+        <form (ngSubmit)="entrar()" class="acceso-form">
+          <label class="et" for="login-email">Correo electrónico</label>
+          <ion-input
+            id="login-email"
+            class="campo"
+            fill="outline"
+            type="email"
+            name="email"
+            placeholder="laura@correo.com"
+            autocomplete="email"
+            aria-label="Correo electrónico"
+            [(ngModel)]="email"
+          ></ion-input>
+
+          <label class="et" for="login-pass">Contraseña</label>
+          <ion-input
+            id="login-pass"
+            class="campo"
+            fill="outline"
+            type="password"
+            name="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            aria-label="Contraseña"
+            [(ngModel)]="password"
+          >
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+
+          <div class="fila-enlace">
+            <a class="enlace-teal" routerLink="/recuperar">¿Has olvidado la contraseña?</a>
+          </div>
+
+          @if (error()) {
+            <p class="aviso-error">{{ error() }}</p>
+          }
+
+          <ion-button class="btn-principal" expand="block" type="submit" [disabled]="cargando()">
+            {{ cargando() ? 'Entrando…' : 'Iniciar sesión' }}
+          </ion-button>
+        </form>
+
+        <p class="pie-acceso">¿No tienes cuenta? <a class="enlace-teal fuerte" routerLink="/registro">Regístrate</a></p>
+      </section>
+    </div>
+  </div>
+</ion-content>

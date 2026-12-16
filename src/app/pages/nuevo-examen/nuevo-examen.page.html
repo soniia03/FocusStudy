@@ -1,0 +1,47 @@
+<app-header titulo="Nuevo examen"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor formulario">
+    <h3 class="subtitulo">Asignatura</h3>
+    @if (!creandoAsignatura()) {
+      <ion-select
+        label="Asignatura"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        placeholder="Elige una asignatura"
+        name="asignatura"
+        [(ngModel)]="asignaturaId"
+      >
+        @for (a of data.asignaturas(); track a.id) {
+          <ion-select-option [value]="a.id">{{ a.nombre }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-button fill="clear" size="small" (click)="creandoAsignatura.set(true)">+ Nueva asignatura</ion-button>
+    } @else {
+      <app-asignatura-form (guardado)="asignaturaCreada($event)" (cancelado)="creandoAsignatura.set(false)" />
+      <p class="ayuda">Después podrás colocarla en tu horario: mientras tanto aparecerá como pendiente.</p>
+    }
+
+    <h3 class="subtitulo">Examen</h3>
+    <ion-input label="Nombre del examen" labelPlacement="stacked" fill="outline" name="nombre" placeholder="Ej: Tema 3 - Bases de datos" [(ngModel)]="nombre"></ion-input>
+
+    <ion-select label="Evaluación" labelPlacement="stacked" fill="outline" interface="popover" name="evaluacion" [(ngModel)]="evaluacion">
+      @for (ev of evaluaciones; track ev) {
+        <ion-select-option [value]="ev">{{ ev }}</ion-select-option>
+      }
+    </ion-select>
+
+    <ion-input label="Fecha del examen" labelPlacement="stacked" fill="outline" type="date" name="fecha" [(ngModel)]="fecha"></ion-input>
+
+    <div class="dos-col">
+      <ion-input label="Cuánto cuesta (% de la nota)" labelPlacement="stacked" fill="outline" type="number" inputmode="decimal" min="0" max="100" name="peso" placeholder="40" [(ngModel)]="peso"></ion-input>
+      <ion-input label="Nota mínima para aprobar" labelPlacement="stacked" fill="outline" type="number" inputmode="decimal" min="0" max="10" step="0.1" name="min" [(ngModel)]="notaMinima"></ion-input>
+    </div>
+
+    <ion-button expand="block" color="dark" [disabled]="guardando()" (click)="guardar()">
+      {{ guardando() ? 'Guardando…' : 'CREAR EXAMEN' }}
+    </ion-button>
+    <ion-button expand="block" fill="clear" routerLink="/lista-examenes/Todos">Cancelar</ion-button>
+  </div>
+</ion-content>

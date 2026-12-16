@@ -1,0 +1,50 @@
+<ion-menu menuId="principal" contentId="main-content" side="end" type="overlay">
+  <ion-header class="ion-no-border">
+    <ion-toolbar class="barra-menu">
+      <div class="menu-usuario">
+        <app-avatar [tam]="56" />
+        <div class="menu-datos">
+          <strong>{{ auth.perfil()?.nombre }}</strong>
+          <small>{{ auth.perfil()?.email }}</small>
+        </div>
+      </div>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    @if (contextual().length > 0) {
+      <ion-list lines="full">
+        <ion-list-header>En esta pantalla</ion-list-header>
+        @for (o of contextual(); track o.texto) {
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item button [routerLink]="o.ruta" [queryParams]="o.query">
+              <ion-icon slot="start" [name]="o.icono"></ion-icon>
+              <ion-label>{{ o.texto }}</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        }
+      </ion-list>
+    }
+
+    <ion-list lines="full">
+      <ion-list-header>Ir a</ion-list-header>
+      @for (l of enlaces; track l.ruta) {
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item button [routerLink]="l.ruta" routerDirection="root" routerLinkActive="activo">
+            <ion-icon slot="start" [name]="l.icono"></ion-icon>
+            <ion-label>{{ l.texto }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      }
+    </ion-list>
+
+    <ion-list lines="none">
+      <ion-menu-toggle [autoHide]="false">
+        <ion-item button (click)="salir()">
+          <ion-icon slot="start" name="log-out-outline" color="danger"></ion-icon>
+          <ion-label color="danger">Cerrar sesión</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+    </ion-list>
+  </ion-content>
+</ion-menu>

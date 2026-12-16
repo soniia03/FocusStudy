@@ -1,0 +1,52 @@
+<app-header titulo="Mis asignaturas"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    <div class="chips">
+      @for (f of filtros; track f) {
+        <button type="button" class="chip" [class.activo]="filtro() === f" (click)="filtro.set(f)">
+          {{ etiqueta(f) }} <span class="chip-n">{{ contar(f) }}</span>
+        </button>
+      }
+    </div>
+
+    @if (creando()) {
+      <div class="seccion">
+        <h3>Nueva asignatura</h3>
+        <app-asignatura-form (guardado)="creando.set(false)" (cancelado)="creando.set(false)" />
+        <p class="ayuda">Después colócala en tu horario: hasta entonces aparecerá como pendiente.</p>
+      </div>
+    } @else {
+      <ion-button expand="block" fill="outline" color="dark" (click)="creando.set(true)">
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon> Nueva asignatura
+      </ion-button>
+    }
+
+    <div class="rejilla">
+      @for (a of lista(); track a.id) {
+        <a class="tarjeta-examen" [routerLink]="['/asignatura-detalle', a.id]" [queryParams]="{ filtro: filtro() }">
+          <span class="franja" [style.background]="a.color"></span>
+          <div class="tarjeta-cuerpo">
+            <h3>{{ a.nombre }}</h3>
+            <p class="t-asig">{{ a.profesor || 'Sin profesor' }}</p>
+            <div class="fila-meta">
+              <span class="chip-info">{{ numExamenes(a) }} exámenes</span>
+              @if (media(a) !== null) {
+                <span class="chip-info" [class.rojo]="(media(a) ?? 0) < 5" [class.verde]="(media(a) ?? 0) >= 5">
+                  Media {{ fmtNota(media(a)) }}
+                </span>
+              }
+              @if (!colocada(a)) {
+                <span class="chip-info pendiente">Pendiente en horario</span>
+              }
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+
+    @if (lista().length === 0) {
+      <p class="vacio">No hay asignaturas en este filtro.</p>
+    }
+  </div>
+</ion-content>

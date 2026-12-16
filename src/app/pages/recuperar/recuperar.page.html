@@ -1,0 +1,30 @@
+<ion-content class="fondo-acceso">
+  <div class="acceso-pagina">
+    <div class="acceso-movil">
+      <header class="acceso-barra">
+        <a routerLink="/login" aria-label="Volver a iniciar sesión"><ion-icon name="arrow-back-outline"></ion-icon></a>
+        <h2>Recuperar contraseña</h2>
+      </header>
+
+      <section class="acceso-cuerpo">
+        <h1>¿Has olvidado la contraseña?</h1>
+        <p class="sub">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>
+
+        @if (enviado()) {
+          <p class="aviso-ok">Te hemos enviado un correo para restablecer tu contraseña. Revisa también la carpeta de spam.</p>
+        } @else {
+          <form (ngSubmit)="enviar()" class="acceso-form">
+            <label class="et" for="rec-email">Correo electrónico</label>
+            <ion-input id="rec-email" class="campo" fill="outline" type="email" name="email" placeholder="laura@correo.com" autocomplete="email" aria-label="Correo electrónico" [(ngModel)]="email"></ion-input>
+            @if (error()) {
+              <p class="aviso-error">{{ error() }}</p>
+            }
+            <ion-button class="btn-principal" expand="block" type="submit" [disabled]="cargando()">Enviar enlace</ion-button>
+          </form>
+        }
+
+        <p class="pie-acceso"><a class="enlace-teal fuerte" routerLink="/login">← Volver a iniciar sesión</a></p>
+      </section>
+    </div>
+  </div>
+</ion-content>
