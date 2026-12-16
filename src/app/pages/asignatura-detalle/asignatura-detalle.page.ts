@@ -102,7 +102,10 @@ export class AsignaturaDetallePage {
   ir(delta: number) {
     const otra = this.lista()[this.indice() + delta];
     if (!otra) return;
-    this.router.navigate(['/asignatura-detalle', otra.id], { queryParams: { filtro: this.filtro() }, replaceUrl: true });
+    this.router.navigate(['/asignatura-detalle', otra.id], {
+      queryParams: { filtro: this.filtro() },
+      replaceUrl: true,
+    });
   }
 
   async eliminar() {

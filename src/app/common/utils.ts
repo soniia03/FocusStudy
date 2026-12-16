@@ -89,7 +89,8 @@ const aMin = (h: string): number => {
   const [a, b] = h.split(':').map(Number);
   return (a || 0) * 60 + (b || 0);
 };
-const aHora = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const aHora = (m: number): string =>
+  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 export function generarFilas(h: Horario): Fila[] {
   const filas: Fila[] = [];

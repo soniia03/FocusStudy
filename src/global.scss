@@ -280,3 +280,15 @@ ion-button[color='dark']:not([fill]), ion-button[color='success']:not([fill]) { 
 ion-button[color='success']:not([fill]) { --background: #e4f3ea; --background-activated: #d2eadb; --color: #2f7a52; }
 ion-button[fill='outline'][color='dark'] { --border-color: var(--fs-suave-borde); --color: var(--fs-suave-texto); }
 ion-progress-bar { --progress-background: #86c5cf; --background: #e4eef1; border-radius: 6px; height: 7px; }
+
+/* Ventana "Confirmar nota" */
+.alerta-nota {
+  .alert-wrapper { border-radius: 20px; border-top: 6px solid #12a0a8; background: #fff; }
+  .alert-head { text-align: center; padding-top: 24px; }
+  .alert-title { font-size: 1.25rem; font-weight: 700; color: #0f1b3d; }
+  .alert-message { text-align: center; color: #475569; }
+  .alert-button-group { justify-content: center; gap: 8px; padding: 8px 16px 18px; }
+  button.alert-button { border-radius: 10px; margin: 0; }
+  button.boton-cancelar { background: #e2e8f0; color: #334155; }
+  button.boton-confirmar { background: #0f1b3d; color: #fff; }
+}

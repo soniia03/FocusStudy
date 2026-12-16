@@ -36,6 +36,12 @@
         <div class="chips-info">
           <span class="chip-info">Vale {{ examen()!.peso }} %</span>
           <span class="chip-info">Mínimo: {{ fmtNota(examen()!.notaMinima) }}</span>
+          @if (examen()!.duracionMin) {
+            <span class="chip-info">Dura {{ examen()!.duracionMin }} min</span>
+          }
+          @if (examen()!.minutosDia) {
+            <span class="chip-info">Estudio {{ examen()!.minutosDia }} min/día</span>
+          }
           @if (examen()!.notaPensada !== null) {
             <span class="chip-info" [class.rojo]="(examen()!.notaPensada ?? 0) < 5" [class.verde]="(examen()!.notaPensada ?? 0) >= 5">
               Pensada: {{ fmtNota(examen()!.notaPensada) }}

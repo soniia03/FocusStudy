@@ -64,6 +64,16 @@ export const routes: Routes = [
       import('./pages/asignatura-detalle/asignatura-detalle.page').then((m) => m.AsignaturaDetallePage),
   },
   {
+    path: 'pomodoro',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/pomodoro/pomodoro.page').then((m) => m.PomodoroPage),
+  },
+  {
+    path: 'plan',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/plan-estudio/plan-estudio.page').then((m) => m.PlanEstudioPage),
+  },
+  {
     path: 'usuario',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/usuario/usuario.page').then((m) => m.UsuarioPage),
@@ -73,4 +83,12 @@ export const routes: Routes = [
   { path: 'perfil', redirectTo: 'usuario', pathMatch: 'full' },
   { path: 'notas-asignatura', redirectTo: 'asignaturas', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
+  {
+    path: 'plan-estudio',
+    loadComponent: () => import('./pages/plan-estudio/plan-estudio.page').then((m) => m.PlanEstudioPage),
+  },
+  {
+    path: 'pomodoro',
+    loadComponent: () => import('./pages/pomodoro/pomodoro.page').then((m) => m.PomodoroPage),
+  },
 ];

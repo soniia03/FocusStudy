@@ -1,0 +1,102 @@
+<app-header titulo="Pomodoro"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor pomo" [attr.data-mood]="mood()">
+    <svg class="mascota" viewBox="0 0 200 200" role="img" aria-label="Foco, tu mascota de estudio">
+      <ellipse class="cuerpo" cx="100" cy="112" rx="72" ry="68"></ellipse>
+      <circle cx="68" cy="52" r="14" class="cuerpo"></circle>
+      <circle cx="132" cy="52" r="14" class="cuerpo"></circle>
+      @if (mood() === 'enfadado') {
+        <path d="M58 88 L88 100" stroke="#25344f" stroke-width="6" stroke-linecap="round"></path>
+        <path d="M142 88 L112 100" stroke="#25344f" stroke-width="6" stroke-linecap="round"></path>
+        <circle cx="76" cy="112" r="7" fill="#25344f"></circle>
+        <circle cx="124" cy="112" r="7" fill="#25344f"></circle>
+        <path d="M78 152 Q100 134 122 152" stroke="#25344f" stroke-width="6" fill="none" stroke-linecap="round"></path>
+      } @else if (mood() === 'esperando') {
+        <circle cx="76" cy="110" r="10" fill="#fff"></circle>
+        <circle cx="124" cy="110" r="10" fill="#fff"></circle>
+        <circle cx="78" cy="112" r="5" fill="#25344f"></circle>
+        <circle cx="126" cy="112" r="5" fill="#25344f"></circle>
+        <ellipse cx="100" cy="148" rx="9" ry="11" fill="#25344f"></ellipse>
+      } @else if (mood() === 'descanso') {
+        <path d="M64 110 Q76 120 88 110" stroke="#25344f" stroke-width="6" fill="none" stroke-linecap="round"></path>
+        <path d="M112 110 Q124 120 136 110" stroke="#25344f" stroke-width="6" fill="none" stroke-linecap="round"></path>
+        <path d="M82 144 Q100 160 118 144" stroke="#25344f" stroke-width="6" fill="none" stroke-linecap="round"></path>
+      } @else if (mood() === 'concentrado') {
+        <circle cx="76" cy="110" r="7" fill="#25344f"></circle>
+        <circle cx="124" cy="110" r="7" fill="#25344f"></circle>
+        <path d="M62 94 L90 94" stroke="#25344f" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M110 94 L138 94" stroke="#25344f" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M86 148 L114 148" stroke="#25344f" stroke-width="6" stroke-linecap="round"></path>
+      } @else {
+        <circle cx="76" cy="108" r="8" fill="#25344f"></circle>
+        <circle cx="124" cy="108" r="8" fill="#25344f"></circle>
+        <path d="M74 142 Q100 168 126 142" stroke="#25344f" stroke-width="6" fill="none" stroke-linecap="round"></path>
+      }
+    </svg>
+
+    <div class="burbuja">{{ mensaje() }}</div>
+
+    @switch (fase()) {
+      @case ('inicio') {
+        <div class="campo-simple">
+          <label for="p-examen">Examen (opcional)</label>
+          <select id="p-examen" name="examen" [(ngModel)]="examenId">
+            <option value="">Sin examen concreto</option>
+            @for (e of examenesActivos(); track e.id) {
+              <option [value]="e.id">{{ e.nombre }} · {{ data.nombreAsignatura(e.asignaturaId) }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo-simple">
+          <label for="p-tarea">¿Qué tarea vas a hacer?</label>
+          <input id="p-tarea" name="tarea" type="text" placeholder="Ej.: resolver los ejercicios del tema 3" [(ngModel)]="tarea" />
+        </div>
+        @if (sugerencia()) {
+          <p class="nota-pie">{{ sugerencia() }}</p>
+        }
+        <div class="pomo-ajustes">
+          <div>
+            <label for="p-trabajo">Trabajo (min)</label>
+            <input id="p-trabajo" name="trabajo" type="number" inputmode="numeric" min="1" [(ngModel)]="trabajoMin" />
+          </div>
+          <div>
+            <label for="p-descanso">Descanso (min)</label>
+            <input id="p-descanso" name="descanso" type="number" inputmode="numeric" min="1" [(ngModel)]="descansoMin" />
+          </div>
+        </div>
+        <div class="pomo-acciones"><button type="button" class="principal" (click)="empezar()">Empezar</button></div>
+        <p class="nota-pie">Si sales de la app o cambias de pestaña mientras trabajas, Foco se enfada.</p>
+      }
+      @case ('trabajando') {
+        <div class="reloj">{{ reloj() }}</div>
+        <div class="pomo-barra"><span [style.width.%]="progreso()"></span></div>
+        @if (distracciones() > 0) {
+          <p class="nota-pie">Distracciones: {{ distracciones() }}</p>
+        }
+        <div class="pomo-acciones"><button type="button" (click)="terminarAntes()">Parar</button></div>
+      }
+      @case ('pregunta') {
+        <div class="pomo-acciones">
+          <button type="button" class="principal" (click)="responder('si')">Sí, lo terminé</button>
+          <button type="button" (click)="responder('casi')">Casi</button>
+          <button type="button" (click)="responder('no')">No me dio tiempo</button>
+        </div>
+      }
+      @case ('respuesta') {
+        <div class="pomo-acciones">
+          <button type="button" class="principal" (click)="empezarDescanso()">Hacer descanso</button>
+          <button type="button" (click)="otroPomodoro()">Seguir sin descanso</button>
+        </div>
+      }
+      @case ('descanso') {
+        <div class="reloj">{{ reloj() }}</div>
+        <div class="pomo-barra"><span [style.width.%]="progreso()"></span></div>
+        <div class="pomo-acciones"><button type="button" (click)="otroPomodoro()">Saltar descanso</button></div>
+      }
+      @case ('fin') {
+        <div class="pomo-acciones"><button type="button" class="principal" (click)="otroPomodoro()">Otro Pomodoro</button></div>
+      }
+    }
+  </div>
+</ion-content>

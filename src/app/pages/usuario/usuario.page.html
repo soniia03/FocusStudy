@@ -17,6 +17,28 @@
       <input #galeria type="file" accept="image/*" hidden (change)="fotoElegida($event)" />
     </div>
 
+    <div class="seccion">
+      <h3>¿Cómo estás hoy?</h3>
+      <div class="animos">
+        @for (a of animos; track a.id) {
+          <button type="button" [class.activo]="data.animo().actual === a.id" (click)="elegirAnimo(a.id)">
+            <b>{{ a.emoji }}</b>{{ a.texto }}
+          </button>
+        }
+      </div>
+      @if (consejo(); as c) {
+        <div class="consejo">
+          <strong>{{ c.titulo }}</strong>
+          <ul>
+            @for (i of c.ideas; track i) {
+              <li>{{ i }}</li>
+            }
+          </ul>
+          <a class="enlace-btn" routerLink="/pomodoro">Empezar un Pomodoro</a>
+        </div>
+      }
+    </div>
+
     <div class="contadores">
       <a class="contador" [routerLink]="['/lista-examenes', 'En preparación']">
         <strong>{{ data.contar('En preparación') }}</strong><span>En preparación</span>
@@ -33,6 +55,8 @@
       <a routerLink="/asignaturas"><ion-icon name="school-outline"></ion-icon> Mis asignaturas ({{ data.asignaturas().length }})</a>
       <a routerLink="/lista-examenes/Todos"><ion-icon name="document-text-outline"></ion-icon> Mis exámenes ({{ data.contar('Todos') }})</a>
       <a routerLink="/horario"><ion-icon name="time-outline"></ion-icon> Mi horario</a>
+      <a routerLink="/pomodoro"><ion-icon name="timer-outline"></ion-icon> Pomodoro</a>
+      <a routerLink="/plan"><ion-icon name="calendar-outline"></ion-icon> Plan de estudio</a>
       <a routerLink="/nuevo-examen"><ion-icon name="add-circle-outline"></ion-icon> Nuevo examen</a>
     </div>
 

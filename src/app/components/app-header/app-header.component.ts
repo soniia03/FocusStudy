@@ -49,7 +49,8 @@ import { AvatarComponent } from '../avatar/avatar.component';
       <ion-toolbar class="barra">
         <ion-buttons slot="start">
           <ion-button routerLink="/home" routerDirection="root" aria-label="Ir al inicio">
-            <img class="logo" src="assets/image/logo_horizontal.svg" alt="FocusStudy" />
+            <img class="logo logo-claro" src="assets/image/logo_horizontal.svg" alt="FocusStudy" />
+            <img class="logo logo-oscuro" src="assets/image/logo_horizontal_oscuro.svg" alt="FocusStudy" />
           </ion-button>
         </ion-buttons>
         <ion-title>{{ titulo() }}</ion-title>
@@ -78,7 +79,13 @@ import { AvatarComponent } from '../avatar/avatar.component';
               <ion-item lines="none"><ion-label>No tienes exámenes cerca. ¡Todo al día!</ion-label></ion-item>
             }
             @for (e of primeros(); track e.id) {
-              <ion-item button [routerLink]="['/detalle-examen', e.id]" (click)="campanaAbierta.set(false)">
+              <ion-item
+                button
+                class="item-aviso"
+                [attr.data-nivel]="data.nivelAviso(e)"
+                [routerLink]="['/detalle-examen', e.id]"
+                (click)="campanaAbierta.set(false)"
+              >
                 <ion-label>
                   <h3>{{ e.nombre }}</h3>
                   <p>{{ data.nombreAsignatura(e.asignaturaId) }} · {{ texto(e.fecha) }}</p>
@@ -97,13 +104,13 @@ import { AvatarComponent } from '../avatar/avatar.component';
     `
       .barra {
         --background: #fff;
-        --color: #0F1B3D;
+        --color: #0f1b3d;
         --border-color: #e2e8f0;
         --border-width: 0 0 1px 0;
         --border-style: solid;
       }
       ion-button {
-        --color: #0F1B3D;
+        --color: #0f1b3d;
       }
       ion-title {
         font-weight: 700;
@@ -111,6 +118,23 @@ import { AvatarComponent } from '../avatar/avatar.component';
       .logo {
         height: 34px;
         width: auto;
+      }
+      .logo-oscuro {
+        display: none;
+      }
+      :host-context(html.tema-oscuro) .barra {
+        --background: #0f1b3d;
+        --color: #e6edf7;
+        --border-color: #26334f;
+      }
+      :host-context(html.tema-oscuro) ion-button {
+        --color: #e6edf7;
+      }
+      :host-context(html.tema-oscuro) .logo-claro {
+        display: none;
+      }
+      :host-context(html.tema-oscuro) .logo-oscuro {
+        display: block;
       }
       .btn-campana {
         position: relative;

@@ -20,7 +20,7 @@ import { AuthService } from '../../services/auth.service';
         border-radius: 50%;
         overflow: hidden;
         background: #e2e8f0;
-        color: #0F1B3D;
+        color: #0f1b3d;
         display: flex;
         align-items: center;
         justify-content: center;

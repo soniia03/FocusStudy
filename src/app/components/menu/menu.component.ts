@@ -57,6 +57,8 @@ export class MenuComponent {
     { texto: 'Mis asignaturas', ruta: '/asignaturas', icono: 'school-outline' },
     { texto: 'Mi horario', ruta: '/horario', icono: 'time-outline' },
     { texto: 'Notificaciones', ruta: '/notificaciones', icono: 'notifications-outline' },
+    { texto: 'Pomodoro', ruta: '/pomodoro', icono: 'timer-outline' },
+    { texto: 'Plan de estudio', ruta: '/plan', icono: 'calendar-outline' },
     { texto: 'Mi usuario (foto y datos)', ruta: '/usuario', icono: 'person-outline' },
   ];
 

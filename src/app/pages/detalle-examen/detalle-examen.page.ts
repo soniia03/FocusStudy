@@ -167,12 +167,14 @@ export class DetalleExamenPage {
     const e = this.examen();
     if (!e || !this.editable()) return;
     const a = await this.alerta.create({
+      cssClass: 'alerta-nota',
       header: 'Confirmar nota',
       message: `Piensas sacar un ${fmtNota(this.pensada())}. Al confirmar, la ficha se bloquea y pasa a "En espera".`,
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Cancelar', role: 'cancel', cssClass: 'boton-cancelar' },
         {
           text: 'Confirmar',
+          cssClass: 'boton-confirmar',
           handler: async () => {
             await this.guardar({ notaPensada: this.pensada(), estado: 'En espera' });
             await this.aviso('Examen en espera de tu nota 🕒');

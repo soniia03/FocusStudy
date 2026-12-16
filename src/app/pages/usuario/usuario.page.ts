@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ActionSheetController, IonButton, IonContent, IonIcon, ToastController } from '@ionic/angular/standalone';
 import { AuthService } from '../../services/auth.service';
 import { DataService } from '../../services/data.service';
+import { Animo } from '../../common/models/focusstudy.model';
 import { redimensionarImagen } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
@@ -20,6 +21,73 @@ export class UsuarioPage {
   private sheet = inject(ActionSheetController);
   private toast = inject(ToastController);
 
+  readonly animos: { id: Animo; emoji: string; texto: string }[] = [
+    { id: 'genial', emoji: '😄', texto: 'Genial' },
+    { id: 'bien', emoji: '🙂', texto: 'Bien' },
+    { id: 'normal', emoji: '😐', texto: 'Normal' },
+    { id: 'cansado', emoji: '😴', texto: 'Cansado/a' },
+    { id: 'agobiado', emoji: '😰', texto: 'Agobiado/a' },
+  ];
+
+  readonly consejos: Record<Animo, { titulo: string; ideas: string[] }> = {
+    genial: {
+      titulo: '¡Aprovecha esta energía!',
+      ideas: [
+        'Empieza por la tarea más difícil del examen más cercano.',
+        'Haz un Pomodoro largo (35-45 min).',
+        'Adelanta una tarea de tu checklist.',
+      ],
+    },
+    bien: {
+      titulo: 'Buen momento para avanzar',
+      ideas: [
+        'Haz un Pomodoro normal de 25 min.',
+        'Repasa lo que ya estudiaste y marca tareas hechas.',
+        'Revisa tu plan de estudio de esta semana.',
+      ],
+    },
+    normal: {
+      titulo: 'Empieza poco a poco',
+      ideas: [
+        'Un Pomodoro corto de 15 min para arrancar.',
+        'Elige una tarea pequeña y fácil de terminar.',
+        'Deja el móvil lejos mientras estudias.',
+      ],
+    },
+    cansado: {
+      titulo: 'Cuida tu energía',
+      ideas: [
+        'Haz un descanso de 10 minutos: agua y estirar.',
+        'Repasa con esquemas o tarjetas, sin teoría nueva.',
+        'Si puedes, mueve el estudio difícil a otro día en tu plan.',
+      ],
+    },
+    agobiado: {
+      titulo: 'Respira, vamos paso a paso',
+      ideas: [
+        'Elige UNA sola tarea y haz solo 10 minutos.',
+        'Escribe lo que tienes pendiente y ordénalo por fecha.',
+        'Marca en el plan los días que no puedes, así sabes cuánto tienes realmente.',
+      ],
+    },
+  };
+
+  consejo = computed(() => {
+    const a = this.data.animo().actual;
+    return a ? this.consejos[a] : null;
+  });
+
+  async elegirAnimo(a: Animo) {
+    const d = new Date();
+    const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    try {
+      await this.data.guardarAnimo(a, fecha);
+    } catch (e) {
+      console.error(e);
+      await this.aviso('No se pudo guardar cómo estás');
+    }
+  }
+
   viendoFoto = signal(false);
   guardando = signal(false);
 
@@ -28,11 +96,17 @@ export class UsuarioPage {
   /** Menú tipo WhatsApp: ver, tomar, subir o borrar la foto. */
   async opcionesFoto(camara: HTMLInputElement, galeria: HTMLInputElement) {
     const botones = [];
-    if (this.tieneFoto()) botones.push({ text: 'Ver foto', icon: 'eye-outline', handler: () => this.viendoFoto.set(true) });
+    if (this.tieneFoto())
+      botones.push({ text: 'Ver foto', icon: 'eye-outline', handler: () => this.viendoFoto.set(true) });
     botones.push({ text: 'Tomar foto', icon: 'camera-outline', handler: () => camara.click() });
     botones.push({ text: 'Subir foto', icon: 'image-outline', handler: () => galeria.click() });
     if (this.tieneFoto()) {
-      botones.push({ text: 'Borrar foto', icon: 'trash-outline', role: 'destructive', handler: () => void this.borrarFoto() });
+      botones.push({
+        text: 'Borrar foto',
+        icon: 'trash-outline',
+        role: 'destructive',
+        handler: () => void this.borrarFoto(),
+      });
     }
     botones.push({ text: 'Cancelar', icon: 'close-outline', role: 'cancel', handler: () => {} });
     const sh = await this.sheet.create({ header: 'Foto de perfil', buttons: botones });

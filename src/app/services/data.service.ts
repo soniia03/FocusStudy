@@ -1,18 +1,20 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import {
-  addDoc,
-  collection,
-  doc,
-  onSnapshot,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  writeBatch,
-} from 'firebase/firestore';
+import { addDoc, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { AuthService } from './auth.service';
 import { db, storage } from './firebase';
-import { Asignatura, Documento, Estado, Examen, Filtro, HORARIO_DEFECTO, Horario } from '../common/models/focusstudy.model';
+import {
+  Animo,
+  Asignatura,
+  Documento,
+  Estado,
+  Examen,
+  Filtro,
+  HORARIO_DEFECTO,
+  Horario,
+  PlanEstudio,
+  RegistroAnimo,
+} from '../common/models/focusstudy.model';
 import { diasHasta, textoDias } from '../common/utils';
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +24,8 @@ export class DataService {
   readonly asignaturas = signal<Asignatura[]>([]);
   readonly examenes = signal<Examen[]>([]);
   readonly horario = signal<Horario>(HORARIO_DEFECTO);
+  readonly plan = signal<PlanEstudio>({ diasNo: [] });
+  readonly animo = signal<RegistroAnimo>({ actual: null, fecha: '' });
 
   /** Exámenes que requieren atención: sin finalizar y a ≤ 7 días (o ya pasados). */
   readonly proximos = computed(() =>
@@ -41,6 +45,8 @@ export class DataService {
         this.asignaturas.set([]);
         this.examenes.set([]);
         this.horario.set(HORARIO_DEFECTO);
+        this.plan.set({ diasNo: [] });
+        this.animo.set({ actual: null, fecha: '' });
         return;
       }
       const err = (e: unknown) => console.error('Firestore', e);
@@ -72,6 +78,21 @@ export class DataService {
         onSnapshot(
           doc(db, 'users', u.uid, 'ajustes', 'horario'),
           (s) => this.horario.set(s.exists() ? ({ ...HORARIO_DEFECTO, ...s.data() } as Horario) : HORARIO_DEFECTO),
+          err,
+        ),
+        onSnapshot(
+          doc(db, 'users', u.uid, 'ajustes', 'plan'),
+          (s) => this.plan.set({ diasNo: (s.exists() ? s.data()['diasNo'] : null) ?? [] }),
+          err,
+        ),
+        onSnapshot(
+          doc(db, 'users', u.uid, 'ajustes', 'animo'),
+          (s) =>
+            this.animo.set(
+              s.exists()
+                ? ({ actual: s.data()['actual'] ?? null, fecha: s.data()['fecha'] ?? '' } as RegistroAnimo)
+                : { actual: null, fecha: '' },
+            ),
           err,
         ),
       ];
@@ -125,6 +146,37 @@ export class DataService {
     return textoDias(dias);
   }
 
+  /** Nivel de urgencia de un examen: decide el color y el icono de sus avisos. */
+  nivelAviso(e: Examen): 'urgente' | 'semana' | 'espera' | 'final' | 'normal' {
+    if (e.estado === 'Finalizado') return 'final';
+    if (e.estado === 'En espera') return 'espera';
+    const d = diasHasta(e.fecha);
+    if (d !== null && d <= 3) return 'urgente';
+    if (d !== null && d <= 7) return 'semana';
+    return 'normal';
+  }
+
+  iconoAviso(e: Examen): string {
+    switch (this.nivelAviso(e)) {
+      case 'urgente':
+        return 'alarm-outline';
+      case 'semana':
+        return 'calendar-outline';
+      case 'espera':
+        return 'hourglass-outline';
+      case 'final':
+        return 'checkmark-circle-outline';
+      default:
+        return 'book-outline';
+    }
+  }
+
+  /** Texto grande de la derecha del aviso: nota si está finalizado, o días que faltan. */
+  cuentaAviso(e: Examen): string {
+    if (e.estado === 'Finalizado') return String(e.notaReal ?? '–').replace('.', ',');
+    return textoDias(diasHasta(e.fecha));
+  }
+
   // ---------- Asignaturas ----------
   async crearAsignatura(a: Omit<Asignatura, 'id'>): Promise<string> {
     const r = await addDoc(collection(db, 'users', this.uid(), 'asignaturas'), a);
@@ -150,7 +202,12 @@ export class DataService {
   }
 
   // ---------- Exámenes ----------
-  async crearExamen(datos: Pick<Examen, 'asignaturaId' | 'nombre' | 'evaluacion' | 'fecha' | 'peso' | 'notaMinima'>): Promise<string> {
+  async crearExamen(
+    datos: Pick<Examen, 'asignaturaId' | 'nombre' | 'evaluacion' | 'fecha' | 'peso' | 'notaMinima'> & {
+      duracionMin?: number | null;
+      minutosDia?: number | null;
+    },
+  ): Promise<string> {
     const nuevo = {
       ...datos,
       estado: 'En preparación' as Estado,
@@ -163,6 +220,14 @@ export class DataService {
     };
     const r = await addDoc(collection(db, 'users', this.uid(), 'examenes'), nuevo);
     return r.id;
+  }
+
+  async guardarPlan(diasNo: string[]): Promise<void> {
+    await setDoc(doc(db, 'users', this.uid(), 'ajustes', 'plan'), { diasNo });
+  }
+
+  async guardarAnimo(a: Animo, fecha: string): Promise<void> {
+    await setDoc(doc(db, 'users', this.uid(), 'ajustes', 'animo'), { actual: a, fecha });
   }
 
   async actualizarExamen(id: string, cambios: Partial<Omit<Examen, 'id'>>): Promise<void> {

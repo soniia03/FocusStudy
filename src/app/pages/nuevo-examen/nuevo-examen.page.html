@@ -19,8 +19,16 @@
       </ion-select>
       <ion-button fill="clear" size="small" (click)="creandoAsignatura.set(true)">+ Nueva asignatura</ion-button>
     } @else {
-      <app-asignatura-form (guardado)="asignaturaCreada($event)" (cancelado)="creandoAsignatura.set(false)" />
-      <p class="ayuda">Después podrás colocarla en tu horario: mientras tanto aparecerá como pendiente.</p>
+      <ion-input label="Nombre de la asignatura" labelPlacement="stacked" fill="outline" name="nuevaNombre" placeholder="Ej: Bases de datos" [(ngModel)]="nuevaNombre"></ion-input>
+      <ion-input label="Profesor/a" labelPlacement="stacked" fill="outline" name="nuevaProfesor" [(ngModel)]="nuevaProfesor"></ion-input>
+      <p class="etiqueta">Color de la asignatura</p>
+      <div class="colores">
+        @for (c of colores; track c) {
+          <button type="button" class="color" [class.elegido]="nuevaColor() === c" [style.background]="c" (click)="nuevaColor.set(c)" [attr.aria-label]="'Color ' + c"></button>
+        }
+      </div>
+      <ion-button fill="clear" size="small" color="medium" (click)="creandoAsignatura.set(false)">Usar una asignatura que ya tengo</ion-button>
+      <p class="ayuda">Se guardará junto con el examen. Después podrás colocarla en tu horario.</p>
     }
 
     <h3 class="subtitulo">Examen</h3>
@@ -38,6 +46,12 @@
       <ion-input label="Cuánto cuesta (% de la nota)" labelPlacement="stacked" fill="outline" type="number" inputmode="decimal" min="0" max="100" name="peso" placeholder="40" [(ngModel)]="peso"></ion-input>
       <ion-input label="Nota mínima para aprobar" labelPlacement="stacked" fill="outline" type="number" inputmode="decimal" min="0" max="10" step="0.1" name="min" [(ngModel)]="notaMinima"></ion-input>
     </div>
+
+    <div class="dos-col">
+      <ion-input label="¿Cuánto dura el examen? (min)" labelPlacement="stacked" fill="outline" type="number" inputmode="numeric" min="0" name="duracion" placeholder="90" [(ngModel)]="duracionMin"></ion-input>
+      <ion-input label="Estudio al día (min)" labelPlacement="stacked" fill="outline" type="number" inputmode="numeric" min="0" name="minDia" placeholder="45" [(ngModel)]="minutosDia"></ion-input>
+    </div>
+    <p class="nota-pie">Con esto te prepararemos el Pomodoro y el plan de estudio. Luego marcas en «Plan de estudio» qué días puedes estudiar.</p>
 
     <ion-button expand="block" color="dark" [disabled]="guardando()" (click)="guardar()">
       {{ guardando() ? 'Guardando…' : 'CREAR EXAMEN' }}

@@ -8,6 +8,23 @@
       <p>Bienvenido de nuevo a FocusStudy</p>
     </div>
 
+    @if (data.proximos().length) {
+      <h3 class="titulo-bloque">Próximos exámenes</h3>
+      <div class="lista-avisos">
+        @for (e of data.proximos().slice(0, 3); track e.id) {
+          <a class="aviso-grande" [attr.data-nivel]="data.nivelAviso(e)" [routerLink]="['/detalle-examen', e.id]">
+            <span class="aviso-icono"><ion-icon [name]="data.iconoAviso(e)"></ion-icon></span>
+            <span class="aviso-texto">
+              <strong>{{ e.nombre }}</strong>
+              <small>{{ data.nombreAsignatura(e.asignaturaId) }}</small>
+              <em>{{ data.aviso(e) }}</em>
+            </span>
+            <span class="aviso-cuenta">{{ data.cuentaAviso(e) }}</span>
+          </a>
+        }
+      </div>
+    }
+
     <div class="cal-cabecera">
       <h3>{{ nombreMes() }}</h3>
       <div>

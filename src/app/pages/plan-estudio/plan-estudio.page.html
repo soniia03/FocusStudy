@@ -1,0 +1,47 @@
+<app-header titulo="Plan de estudio"></app-header>
+
+<ion-content class="fondo-app">
+  <div class="contenedor">
+    <p class="nota-pie">Toca un día para marcar si puedes estudiar (verde) o no (gris). Por defecto, todos los días puedes.</p>
+
+    <div class="cal-cabecera">
+      <h3>{{ nombreMes() }}</h3>
+      <div>
+        <button type="button" class="btn-flecha" (click)="cambiarMes(-1)" aria-label="Mes anterior"><ion-icon name="chevron-back-outline"></ion-icon></button>
+        <button type="button" class="btn-flecha" (click)="cambiarMes(1)" aria-label="Mes siguiente"><ion-icon name="chevron-forward-outline"></ion-icon></button>
+      </div>
+    </div>
+    <div class="cal-semana"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal-grid">
+      @for (h of huecos(); track $index) {
+        <span class="plan-dia vacio"></span>
+      }
+      @for (c of celdas(); track c.fecha) {
+        <button type="button" class="plan-dia" [class.si]="!c.no && !c.pasado" [class.no]="c.no" [class.pasado]="c.pasado" [class.examen]="c.examen" (click)="alternar(c)" [attr.aria-label]="c.fecha + (c.no ? ': no puedo estudiar' : ': puedo estudiar')">
+          {{ c.numero }}
+          @if (c.examen) {
+            <small>Examen</small>
+          }
+        </button>
+      }
+    </div>
+
+    <h3 class="titulo-bloque">Hasta cada examen</h3>
+    @for (r of resumen(); track r.e.id) {
+      <div class="plan-resumen">
+        <strong>{{ r.e.nombre }} · {{ data.nombreAsignatura(r.e.asignaturaId) }}</strong>
+        <p>{{ fecha(r.e.fecha) }} · puedes estudiar {{ r.dias }} {{ r.dias === 1 ? 'día' : 'días' }}</p>
+        @if (r.total !== null) {
+          <p>{{ r.e.minutosDia }} min/día → {{ horas(r.total) }} en total</p>
+        } @else {
+          <p>No indicaste cuánto quieres estudiar al día en este examen.</p>
+        }
+        @if (r.e.duracionMin) {
+          <p>El examen dura {{ r.e.duracionMin }} min.</p>
+        }
+      </div>
+    } @empty {
+      <p class="vacio">No tienes exámenes pendientes con fecha.</p>
+    }
+  </div>
+</ion-content>

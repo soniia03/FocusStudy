@@ -55,6 +55,10 @@ export interface Examen {
   notas: string;
   notaPensada: number | null;
   notaReal: number | null;
+  /** Cuánto dura el examen (minutos). Servirá para el Pomodoro y la futura IA. */
+  duracionMin?: number | null;
+  /** Minutos al día que quieres dedicar a esta asignatura para este examen. */
+  minutosDia?: number | null;
   creado: number;
 }
 
@@ -77,3 +81,15 @@ export const HORARIO_DEFECTO: Horario = {
   recreoFin: '11:30',
   celdas: {},
 };
+
+/** Plan de estudio: días en los que NO puedes estudiar (por defecto, todos sí). */
+export interface PlanEstudio {
+  diasNo: string[];
+}
+
+export type Animo = 'genial' | 'bien' | 'normal' | 'cansado' | 'agobiado';
+
+export interface RegistroAnimo {
+  actual: Animo | null;
+  fecha: string; // yyyy-mm-dd
+}
