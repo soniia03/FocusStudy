@@ -30,6 +30,25 @@
             <ion-input-password-toggle slot="end"></ion-input-password-toggle>
           </ion-input>
 
+          <label class="terminos" style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-size:14px;line-height:1.35">
+            <input type="checkbox" name="acepto" style="margin-top:3px" [(ngModel)]="acepto" />
+            <span>Acepto los <strong>términos y condiciones</strong></span>
+          </label>
+          <details style="margin:0 0 12px;font-size:13px;line-height:1.45">
+            <summary style="cursor:pointer;color:#0f766e">Leer términos y condiciones</summary>
+            <div style="margin-top:8px;max-height:220px;overflow:auto;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+              <p><strong>Borrador. Pendiente de revisión antes de publicar la app.</strong></p>
+              <p><strong>1. Qué es FocusStudy.</strong> Es una app para organizar tus exámenes, estudiar con Pomodoro y repasar con fichas. Es una herramienta de apoyo: no garantiza ninguna nota.</p>
+              <p><strong>2. Tu cuenta.</strong> Eres responsable de tu correo y tu contraseña. Debes dar datos verdaderos y no compartir tu cuenta con otras personas.</p>
+              <p><strong>3. Tus datos.</strong> Guardamos tu nombre, correo, asignaturas, exámenes, notas, horario y los documentos que subas. Solo se usan para que la app funcione y solo tú puedes verlos. Puedes borrar tus exámenes y documentos cuando quieras.</p>
+              <p><strong>4. Inteligencia artificial.</strong> Cuando pides una guía o fichas, el contenido del documento que subes se envía a un servicio de IA para generarlas. No subas documentos con datos personales de otras personas ni contenido que no tengas derecho a usar.</p>
+              <p><strong>5. Revisa lo que genera la IA.</strong> La guía y las fichas pueden contener errores. Contrástalas siempre con tus apuntes y con tu profesorado.</p>
+              <p><strong>6. Uso adecuado.</strong> No uses la app para nada ilegal, ni para subir contenido ofensivo o con derechos de autor ajenos sin permiso.</p>
+              <p><strong>7. Cambios.</strong> Podemos actualizar estos términos. Si hay cambios importantes, te avisaremos en la app.</p>
+              <p><strong>8. Contacto.</strong> Para dudas o para borrar tu cuenta y tus datos, escribe al responsable de la app (datos de contacto por completar).</p>
+            </div>
+          </details>
+
           @if (error()) {
             <p class="aviso-error">{{ error() }}</p>
           }

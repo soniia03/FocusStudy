@@ -59,6 +59,9 @@
                 <i class="punto-color" [style.background]="data.color(e.asignaturaId)"></i>
               }
             }
+            @if (c.apuntes) {
+              <small aria-label="Tienes cosas en la agenda">📝{{ c.apuntes }}</small>
+            }
           </span>
         </button>
       }
@@ -69,6 +72,18 @@
         <h4>{{ formatoFecha(diaSel()!) }}</h4>
         @if (examenesDia().length === 0) {
           <p class="vacio">No hay exámenes este día.</p>
+        }
+        @if (apuntesDia().length) {
+          <ul class="checklist">
+            @for (a of apuntesDia(); track a.id) {
+              <li>
+                <label [class.hecha]="a.hecho">
+                  <input type="checkbox" [checked]="a.hecho" (change)="data.marcarApunte(a)" />
+                  <span>{{ a.texto }}</span>
+                </label>
+              </li>
+            }
+          </ul>
         }
         @for (e of examenesDia(); track e.id) {
           <a class="fila-examen" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: 'Todos' }">

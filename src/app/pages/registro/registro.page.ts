@@ -18,6 +18,8 @@ export class RegistroPage {
   email = '';
   password = '';
   repetir = '';
+  /** Casilla "Acepto los términos y condiciones": sin marcarla no se crea la cuenta. */
+  acepto = false;
   error = signal('');
   cargando = signal(false);
 
@@ -32,6 +34,10 @@ export class RegistroPage {
     }
     if (this.password !== this.repetir) {
       this.error.set('Las contraseñas no coinciden.');
+      return;
+    }
+    if (!this.acepto) {
+      this.error.set('Marca "Acepto los términos y condiciones" para crear la cuenta.');
       return;
     }
     this.error.set('');

@@ -71,7 +71,12 @@ export class IaService {
   private mensajeError(e: unknown): string {
     const texto = String(e);
     if (this.estaSaturada(e)) return 'La IA está saturada ahora mismo. Prueba dentro de unos minutos.';
-    if (/quota|\b429\b/i.test(texto)) return 'Se ha alcanzado el límite de uso de la IA. Prueba más tarde.';
+    if (/quota|\b429\b/i.test(texto)) {
+      // Google indica en el error si el límite es diario o de unos pocos minutos.
+      if (/per ?day|daily/i.test(texto))
+        return 'Por hoy ya se han gastado todos los usos de la IA. Vuelve a probar mañana.';
+      return 'Has hecho muchas peticiones seguidas a la IA. Espera un minuto y vuelve a probar; si sigue igual, por hoy ya se han gastado: prueba mañana.';
+    }
     if (/app ?check|\b401\b|\b403\b/i.test(texto))
       return 'No se ha podido verificar la app. Recarga la página y vuelve a probar.';
     if (/failed to fetch|network|load failed/i.test(texto))

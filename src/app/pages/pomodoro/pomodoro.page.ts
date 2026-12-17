@@ -59,7 +59,13 @@ export class PomodoroPage implements OnDestroy {
     return this.data.examenes().find((e) => e.id === this.examenId);
   }
 
-  examenesActivos = computed(() => this.data.examenes().filter((e) => e.estado !== 'Finalizado'));
+  examenesActivos = computed(() => this.data.examenes().filter((e) => e.estado === 'En preparación'));
+
+  /** Con la nota pensada confirmada, ese examen ya no se puede estudiar. */
+  bloqueado(): boolean {
+    const e = this.examenActual();
+    return !!e && e.estado !== 'En preparación';
+  }
 
   progreso = computed(() => (this.total() ? Math.round((1 - this.restante() / this.total()) * 100) : 0));
 
@@ -84,6 +90,7 @@ export class PomodoroPage implements OnDestroy {
   }
 
   empezar() {
+    if (this.bloqueado()) return;
     this.guardarAjustes();
     this.distracciones.set(0);
     this.mitadDicha = false;

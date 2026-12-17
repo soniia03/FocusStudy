@@ -70,26 +70,28 @@
       @if (!editable()) {
         <p class="aviso-bloqueo">
           <ion-icon name="lock-closed-outline"></ion-icon>
-          {{ examen()!.estado === 'En espera' ? 'Ficha bloqueada: estás esperando tu nota.' : 'Examen finalizado.' }}
+          {{ examen()!.estado === 'En espera' ? 'Ficha bloqueada: estás esperando tu nota. El Pomodoro de este examen ya está cerrado.' : 'Examen finalizado.' }}
         </p>
       }
 
-      @if (pomo(); as r) {
-        <section class="seccion">
-          <h3>Pomodoro terminado</h3>
-          <p>
-            @if (r === 'si') { ¡Genial! Has acabado{{ tareaPomo() ? ' «' + tareaPomo() + '»' : '' }}. }
-            @else if (r === 'casi') { Casi lo tienes{{ tareaPomo() ? ' («' + tareaPomo() + '»)' : '' }}. }
-            @else { No te dio tiempo{{ tareaPomo() ? ' con «' + tareaPomo() + '»' : '' }}, no pasa nada. }
-            Marca en el checklist lo que ya has repasado.
-          </p>
-          <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id, tarea: tareaPomo() || null }">
-            VOLVER AL POMODORO
-          </ion-button>
-        </section>
+      @if (editable()) {
+        @if (pomo(); as r) {
+          <section class="seccion">
+            <h3>Pomodoro terminado</h3>
+            <p>
+              @if (r === 'si') { ¡Genial! Has acabado{{ tareaPomo() ? ' «' + tareaPomo() + '»' : '' }}. }
+              @else if (r === 'casi') { Casi lo tienes{{ tareaPomo() ? ' («' + tareaPomo() + '»)' : '' }}. }
+              @else { No te dio tiempo{{ tareaPomo() ? ' con «' + tareaPomo() + '»' : '' }}, no pasa nada. }
+              Marca en el checklist lo que ya has repasado.
+            </p>
+            <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id, tarea: tareaPomo() || null }">
+              VOLVER AL POMODORO
+            </ion-button>
+          </section>
+        }
       }
 
-      @if (examen()!.estado !== 'Finalizado' && examen()!.fichas?.length) {
+      @if (editable() && examen()!.fichas?.length) {
         <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">
           VER MIS FICHAS GUARDADAS
         </ion-button>

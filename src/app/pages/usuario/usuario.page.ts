@@ -7,12 +7,13 @@ import { Animo } from '../../common/models/focusstudy.model';
 import { redimensionarImagen } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
+import { AgendaComponent } from '../../components/agenda/agenda.component';
 
 @Component({
   selector: 'app-usuario',
   templateUrl: './usuario.page.html',
   standalone: true,
-  imports: [RouterLink, IonContent, IonButton, IonIcon, AppHeaderComponent, AvatarComponent],
+  imports: [RouterLink, IonContent, IonButton, IonIcon, AppHeaderComponent, AvatarComponent, AgendaComponent],
 })
 export class UsuarioPage {
   protected auth = inject(AuthService);

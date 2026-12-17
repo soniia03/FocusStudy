@@ -119,3 +119,59 @@ export function generarFilas(h: Horario): Fila[] {
 export function fechaISO(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+const NOMBRES_MES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** Busca el día en un texto ("mañana", "el viernes", "el 23", "3/1", "8 de enero"). Null si no lo dice. */
+export function detectarFecha(texto: string, desde: Date = new Date()): string | null {
+  const t = texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  const base = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate());
+  const sumar = (n: number) => fechaISO(new Date(base.getFullYear(), base.getMonth(), base.getDate() + n));
+  // Fecha sin año: si ya ha pasado, es del año que viene
+  const conMes = (dia: number, mes: number, anio?: number): string | null => {
+    let d = new Date(anio ?? base.getFullYear(), mes, dia);
+    if (anio === undefined && d < base) d = new Date(base.getFullYear() + 1, mes, dia);
+    return d.getDate() === dia && d.getMonth() === mes ? fechaISO(d) : null;
+  };
+
+  const larga = t.match(new RegExp(`\\b(\\d{1,2}) de (${NOMBRES_MES.join('|')})(?: de (\\d{4}))?`));
+  if (larga) return conMes(+larga[1], NOMBRES_MES.indexOf(larga[2]), larga[3] ? +larga[3] : undefined);
+
+  const corta = t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/);
+  if (corta) return conMes(+corta[1], +corta[2] - 1, corta[3] ? +corta[3] : undefined);
+
+  if (/\bpasado manana\b/.test(t)) return sumar(2);
+  if (/\bmanana\b(?! por)/.test(t.replace(/\b(por|de) la manana\b/g, ''))) return sumar(1);
+  if (/\bhoy\b/.test(t)) return sumar(0);
+
+  const semana = DIAS_SEMANA.findIndex((d) => new RegExp(`\\b${d}\\b`).test(t));
+  if (semana >= 0) return sumar((semana - base.getDay() + 7) % 7 || 7);
+
+  // "el 23" o "día 23": este mes o, si ya pasó, el siguiente
+  const suelto = t.match(/\b(?:el|dia) (\d{1,2})\b/);
+  if (suelto) {
+    const dia = +suelto[1];
+    for (let i = 0; i < 3; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth() + i, dia);
+      if (d.getDate() === dia && d >= base) return fechaISO(d);
+    }
+  }
+  return null;
+}

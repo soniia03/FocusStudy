@@ -44,7 +44,7 @@ export class AuthService {
               const d = s.data();
               this.perfil.set({
                 uid: user.uid,
-                nombre: d?.['nombre'] ?? user.displayName ?? 'Usuario',
+                nombre: d?.['nombre'] || user.displayName || user.email?.split('@')[0] || 'Usuario',
                 email: d?.['email'] ?? user.email ?? '',
                 foto: d?.['foto'] ?? '',
               });

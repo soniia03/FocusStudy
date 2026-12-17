@@ -15,6 +15,7 @@ import { AuthService } from './auth.service';
 import { db, storage } from './firebase';
 import {
   Animo,
+  Apunte,
   Asignatura,
   Documento,
   Estado,
@@ -33,6 +34,7 @@ export class DataService {
 
   readonly asignaturas = signal<Asignatura[]>([]);
   readonly examenes = signal<Examen[]>([]);
+  readonly agenda = signal<Apunte[]>([]);
   readonly horario = signal<Horario>(HORARIO_DEFECTO);
   readonly plan = signal<PlanEstudio>({ diasNo: [] });
   readonly animo = signal<RegistroAnimo>({ actual: null, fecha: '' });
@@ -62,6 +64,7 @@ export class DataService {
       if (!u) {
         this.asignaturas.set([]);
         this.examenes.set([]);
+        this.agenda.set([]);
         this.horario.set(HORARIO_DEFECTO);
         this.plan.set({ diasNo: [] });
         this.animo.set({ actual: null, fecha: '' });
@@ -69,6 +72,14 @@ export class DataService {
       }
       const err = (e: unknown) => console.error('Firestore', e);
       const unsubs = [
+        onSnapshot(
+          collection(db, 'users', u.uid, 'agenda'),
+          (s) =>
+            this.agenda.set(
+              s.docs.map((d) => ({ ...d.data(), id: d.id }) as Apunte).sort((a, b) => a.creado - b.creado),
+            ),
+          err,
+        ),
         onSnapshot(
           collection(db, 'users', u.uid, 'asignaturas'),
           (s) => this.asignaturas.set(s.docs.map((d) => ({ ...d.data(), id: d.id }) as Asignatura)),
@@ -217,6 +228,19 @@ export class DataService {
     const celdas = Object.fromEntries(Object.entries(h.celdas).filter(([, v]) => v !== id));
     batch.set(doc(db, 'users', uid, 'ajustes', 'horario'), { ...h, celdas });
     await batch.commit();
+  }
+
+  // ---------- Agenda ----------
+  async crearApunte(texto: string, fecha: string): Promise<void> {
+    await addDoc(collection(db, 'users', this.uid(), 'agenda'), { texto, fecha, hecho: false, creado: Date.now() });
+  }
+
+  async marcarApunte(a: Apunte): Promise<void> {
+    await updateDoc(doc(db, 'users', this.uid(), 'agenda', a.id), { hecho: !a.hecho });
+  }
+
+  async borrarApunte(a: Apunte): Promise<void> {
+    await deleteDoc(doc(db, 'users', this.uid(), 'agenda', a.id));
   }
 
   // ---------- Exámenes ----------

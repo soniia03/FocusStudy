@@ -127,3 +127,12 @@ export interface RegistroAnimo {
   actual: Animo | null;
   fecha: string; // yyyy-mm-dd
 }
+
+/** Apunte de la agenda: algo que hay que hacer un día concreto. */
+export interface Apunte {
+  id: string;
+  texto: string;
+  fecha: string; // yyyy-mm-dd
+  hecho: boolean;
+  creado: number;
+}

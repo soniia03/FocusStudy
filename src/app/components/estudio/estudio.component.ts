@@ -62,7 +62,7 @@ import { DataService } from '../../services/data.service';
           <details>
             <summary>{{ t.titulo }} ({{ t.pomodoros }} pomodoros)</summary>
             <p style="white-space: pre-line">{{ t.explicacion }}</p>
-            @if (modo() === 'ficha') {
+            @if (modo() === 'ficha' && examen().estado === 'En preparación') {
               <a routerLink="/pomodoro" [queryParams]="{ examen: examen().id, tarea: t.titulo }"
                 >Estudiar con Pomodoro</a
               >

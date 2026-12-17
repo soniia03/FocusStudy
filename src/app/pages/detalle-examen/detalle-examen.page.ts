@@ -202,7 +202,8 @@ export class DetalleExamenPage {
   /** Prepara la guía y las fichas con todos los documentos del examen y abre el Pomodoro. */
   async estudiar() {
     const e = this.examen();
-    if (!e || this.preparando()) return;
+    // Con la nota pensada confirmada, el Pomodoro de este examen queda cerrado.
+    if (!e || this.preparando() || !this.editable()) return;
     this.errorEstudio.set('');
     this.preparando.set(true);
     try {
@@ -248,7 +249,7 @@ export class DetalleExamenPage {
     const a = await this.alerta.create({
       cssClass: 'alerta-nota',
       header: 'Confirmar nota',
-      message: `Piensas sacar un ${fmtNota(this.pensada())}. Al confirmar, la ficha se bloquea y pasa a "En espera".`,
+      message: `Piensas sacar un ${fmtNota(this.pensada())}. Al confirmar, la ficha se bloquea, pasa a "En espera" y ya no podrás estudiar con Pomodoro este examen.`,
       buttons: [
         { text: 'Cancelar', role: 'cancel', cssClass: 'boton-cancelar' },
         {

@@ -1,14 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonIcon, IonInput, IonInputPasswordToggle } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonInput, IonInputPasswordToggle } from '@ionic/angular/standalone';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   standalone: true,
-  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonInput, IonInputPasswordToggle, IonButton],
+  imports: [FormsModule, RouterLink, IonContent, IonInput, IonInputPasswordToggle, IonButton],
 })
 export class LoginPage {
   private auth = inject(AuthService);
