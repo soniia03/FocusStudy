@@ -1,5 +1,15 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { addDoc, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+} from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { AuthService } from './auth.service';
 import { db, storage } from './firebase';
@@ -250,8 +260,14 @@ export class DataService {
     await deleteDoc(doc(db, 'users', this.uid(), 'examenes', e.id));
   }
 
-  // ---------- Documentos (Firebase Storage) ----------
+  // ---------- Documentos ----------
+  // Hasta 5 MB se guardan en Firestore, en trozos (no hace falta Firebase Storage ni plan de pago).
+  // Los archivos más grandes usan Firebase Storage, si está activado.
+  private static readonly TROZO = 500 * 1024;
+  static readonly MAX_LOCAL = 5 * 1024 * 1024;
+
   async subirDocumento(examenId: string, file: File): Promise<Documento> {
+    if (file.size <= DataService.MAX_LOCAL) return this.subirLocal(file);
     const ruta = `users/${this.uid()}/examenes/${examenId}/${Date.now()}_${file.name}`;
     const r = ref(storage, ruta);
     await uploadBytes(r, file);
@@ -259,9 +275,67 @@ export class DataService {
     return { nombre: file.name, url, ruta };
   }
 
+  private async subirLocal(file: File): Promise<Documento> {
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const n = Math.max(1, Math.ceil(file.size / DataService.TROZO));
+    const lote = writeBatch(db);
+    for (let i = 0; i < n; i++) {
+      const parte = file.slice(i * DataService.TROZO, (i + 1) * DataService.TROZO);
+      const datos = await this.base64(parte);
+      lote.set(doc(db, 'users', this.uid(), 'archivos', `${id}_${i}`), { datos, creado: Date.now() });
+    }
+    await lote.commit();
+    return {
+      nombre: file.name,
+      url: '',
+      ruta: `archivos/${id}`,
+      local: true,
+      trozos: n,
+      tipo: file.type || 'application/octet-stream',
+    };
+  }
+
+  private base64(b: Blob): Promise<string> {
+    return new Promise((ok, ko) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result).split(',')[1] ?? '');
+      fr.onerror = () => ko(fr.error);
+      fr.readAsDataURL(b);
+    });
+  }
+
+  /** Descarga/abre un documento guardado en Firestore. */
+  async abrirDocumento(d: Documento): Promise<void> {
+    const id = d.ruta.replace('archivos/', '');
+    const partes: BlobPart[] = [];
+    for (let i = 0; i < (d.trozos ?? 1); i++) {
+      const s = await getDoc(doc(db, 'users', this.uid(), 'archivos', `${id}_${i}`));
+      const bin = atob((s.data()?.['datos'] as string) ?? '');
+      const bytes = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+      partes.push(bytes);
+    }
+    const url = URL.createObjectURL(new Blob(partes, { type: d.tipo || 'application/octet-stream' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = d.nombre;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   async borrarArchivo(d: Documento): Promise<void> {
     try {
-      await deleteObject(ref(storage, d.ruta));
+      if (d.local) {
+        const id = d.ruta.replace('archivos/', '');
+        const lote = writeBatch(db);
+        for (let i = 0; i < (d.trozos ?? 1); i++) lote.delete(doc(db, 'users', this.uid(), 'archivos', `${id}_${i}`));
+        await lote.commit();
+      } else {
+        await deleteObject(ref(storage, d.ruta));
+      }
     } catch {
       /* si ya no existe, no pasa nada */
     }

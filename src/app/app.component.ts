@@ -15,6 +15,7 @@ export class AppComponent {
   protected auth = inject(AuthService);
   // Se inyecta aquí para que empiece a escuchar Firestore en cuanto hay sesión.
   private data = inject(DataService);
+  // Se inyecta aquí para aplicar el tema nada más abrir la app.
 
   constructor() {
     registrarIconos();

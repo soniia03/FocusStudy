@@ -4,7 +4,7 @@ import { authGuard, publicoGuard } from './guards/auth-guard';
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
-  // ---- Públicas (si ya hay sesión te lleva a /home) ----
+  // ---- Públicas (si ya hay sesión te lleva a /usuario) ----
   {
     path: 'login',
     canActivate: [publicoGuard],
@@ -83,12 +83,4 @@ export const routes: Routes = [
   { path: 'perfil', redirectTo: 'usuario', pathMatch: 'full' },
   { path: 'notas-asignatura', redirectTo: 'asignaturas', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
-  {
-    path: 'plan-estudio',
-    loadComponent: () => import('./pages/plan-estudio/plan-estudio.page').then((m) => m.PlanEstudioPage),
-  },
-  {
-    path: 'pomodoro',
-    loadComponent: () => import('./pages/pomodoro/pomodoro.page').then((m) => m.PomodoroPage),
-  },
 ];

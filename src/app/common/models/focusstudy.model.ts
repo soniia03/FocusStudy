@@ -37,8 +37,13 @@ export interface Tarea {
 
 export interface Documento {
   nombre: string;
+  /** Enlace de Firebase Storage. Vacío si el archivo se guardó en Firestore (local). */
   url: string;
   ruta: string;
+  /** true = guardado en trozos dentro de Firestore (no necesita Storage). */
+  local?: boolean;
+  trozos?: number;
+  tipo?: string;
 }
 
 export const FORMATOS = ['Tipo test', 'Desarrollo', 'Problemas', 'Oral'] as const;

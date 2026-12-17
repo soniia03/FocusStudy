@@ -7,6 +7,53 @@ import { DataService } from '../../services/data.service';
   selector: 'app-estudio',
   standalone: true,
   imports: [RouterLink],
+  styles: [
+    `
+      .opcion,
+      .accion,
+      .flecha {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #fff;
+        color: #111c3d;
+        font-size: 15px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .accion,
+      .flecha {
+        text-align: center;
+        font-weight: 600;
+      }
+      .navegacion {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .flecha:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .opcion:disabled {
+        cursor: default;
+      }
+      .bien {
+        background: #dcfce7;
+        border-color: #16a34a;
+      }
+      .mal {
+        background: #fee2e2;
+        border-color: #dc2626;
+      }
+      .solucion {
+        white-space: pre-line;
+      }
+    `,
+  ],
   template: `
     @if (examen().guia?.length || modo() === 'pomodoro') {
       <section class="seccion">
@@ -37,23 +84,30 @@ import { DataService } from '../../services/data.service';
           <strong>{{ f.pregunta }}</strong>
         </p>
         @for (o of f.opciones; track $index) {
-          <p>
-            <button type="button" [disabled]="elegida() !== null" (click)="elegir($index)">
-              {{ o }} {{ elegida() === null ? '' : $index === f.correcta ? '✓' : $index === elegida() ? '✗' : '' }}
-            </button>
-          </p>
+          <button
+            type="button"
+            class="opcion"
+            [class.bien]="elegida() !== null && $index === f.correcta"
+            [class.mal]="elegida() === $index && $index !== f.correcta"
+            [disabled]="elegida() !== null"
+            (click)="elegir($index)"
+          >
+            {{ o }}
+          </button>
         }
         @if (elegida() !== null) {
-          <p>{{ f.respuesta }}</p>
+          <p class="solucion">{{ f.respuesta }}</p>
           @if (!f.opciones.length) {
-            <button type="button" (click)="marcar(false); siguiente()">La sabía</button>
-            <button type="button" (click)="marcar(true); siguiente()">No la sabía</button>
-          } @else {
-            <button type="button" (click)="siguiente()">Siguiente</button>
+            <button type="button" class="accion bien" (click)="marcar(false); siguiente()">La sabía</button>
+            <button type="button" class="accion mal" (click)="marcar(true); siguiente()">No la sabía</button>
           }
         } @else if (!f.opciones.length) {
-          <button type="button" (click)="elegida.set(0)">Ver respuesta</button>
+          <button type="button" class="accion" (click)="elegida.set(0)">Ver respuesta</button>
         }
+        <div class="navegacion">
+          <button type="button" class="flecha" [disabled]="pos() === 0" (click)="anterior()">← Anterior</button>
+          <button type="button" class="flecha" (click)="siguiente()">Siguiente →</button>
+        </div>
       </section>
     }
   `,
@@ -68,7 +122,14 @@ export class EstudioComponent {
   pos = signal(0);
   elegida = signal<number | null>(null);
   ficha = computed<Ficha | undefined>(() => this.examen().fichas?.[this.orden()[this.pos()]]);
-  private clave = computed(() => `${this.examen().id}|${this.examen().fichas?.length ?? 0}`);
+  private clave = computed(
+    () =>
+      `${this.examen().id}|${
+        this.examen()
+          .fichas?.map((f) => f.pregunta)
+          .join('|') ?? ''
+      }`,
+  );
 
   constructor() {
     effect(() => {
@@ -94,6 +155,12 @@ export class EstudioComponent {
     const i = this.orden()[this.pos()];
     const fichas = this.examen().fichas!.map((f, k) => (k === i ? { ...f, fallada } : f));
     await this.data.actualizarExamen(this.examen().id, { fichas });
+  }
+
+  anterior() {
+    if (this.pos() === 0) return;
+    this.pos.update((p) => p - 1);
+    this.elegida.set(null);
   }
 
   siguiente() {

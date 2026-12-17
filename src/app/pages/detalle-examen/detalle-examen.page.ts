@@ -12,10 +12,11 @@ import {
 } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
 import { EstudioService } from '../../services/estudio.service';
-import { DIFICULTADES, FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
+import { DIFICULTADES, Documento, FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
 import { diasHasta, fmtNota, formatoFecha, mensajeNota, textoDias } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
+import { AvisoEsperaComponent } from '../../components/aviso-espera/aviso-espera.component';
 
 @Component({
   selector: 'app-detalle-examen',
@@ -30,6 +31,7 @@ import { EstudioComponent } from '../../components/estudio/estudio.component';
     IonProgressBar,
     AppHeaderComponent,
     EstudioComponent,
+    AvisoEsperaComponent,
   ],
 })
 export class DetalleExamenPage {
@@ -73,9 +75,9 @@ export class DetalleExamenPage {
   nuevaTarea = '';
   notasTxt = signal('');
   subiendo = signal(false);
-  /** Se enciende tras subir un documento para mostrar "Guardado" y el botón de Pomodoro. */
+  /** Se enciende tras subir un documento para mostrar "Guardado". */
   guardado = signal(false);
-  /** Último documento subido: se queda en memoria para que la IA prepare el estudio con él. */
+  /** Último documento subido: se queda en memoria por si falla el guardado. */
   archivo = signal<File | null>(null);
   preparando = signal(false);
   errorEstudio = signal('');
@@ -172,7 +174,7 @@ export class DetalleExamenPage {
     this.subiendo.set(true);
     this.guardado.set(false);
     this.errorEstudio.set('');
-    // El archivo se queda en memoria: aunque falle Firebase Storage, se puede estudiar con él.
+    // El archivo se queda en memoria: aunque falle el guardado, se puede estudiar con él.
     this.archivo.set(file);
     try {
       const doc = await this.data.subirDocumento(e.id, file);
@@ -182,7 +184,9 @@ export class DetalleExamenPage {
     } catch (err) {
       console.error(err);
       await this.aviso(
-        'No se pudo guardar en la nube (¿está activado Firebase Storage?), pero puedes estudiar con este archivo',
+        file.size > 5 * 1024 * 1024
+          ? 'Los archivos de más de 5 MB necesitan Firebase Storage, pero puedes estudiar con este archivo'
+          : 'No se pudo guardar el archivo (revisa tu conexión), pero puedes estudiar con él',
       );
     } finally {
       this.subiendo.set(false);
@@ -195,15 +199,14 @@ export class DetalleExamenPage {
     if (e) void this.guardar({ dificultad: valor });
   }
 
-  /** Prepara la guía y las fichas con el documento subido (como si fuera el PDF del temario) y abre el Pomodoro. */
+  /** Prepara la guía y las fichas con todos los documentos del examen y abre el Pomodoro. */
   async estudiar() {
     const e = this.examen();
-    const file = this.archivo();
-    if (!e || !file || this.preparando()) return;
+    if (!e || this.preparando()) return;
     this.errorEstudio.set('');
     this.preparando.set(true);
     try {
-      const tema = await this.estudio.preparar(e, file, this.dificultad());
+      const tema = await this.estudio.preparar(e, this.archivo(), this.dificultad());
       await this.router.navigate(['/pomodoro'], { queryParams: { examen: e.id, tarea: tema } });
     } catch (err) {
       console.error(err);
@@ -213,10 +216,26 @@ export class DetalleExamenPage {
     }
   }
 
+  async abrirDocumento(d: Documento, ev: Event) {
+    if (!d.local) return; // los de Storage se abren con su enlace
+    ev.preventDefault();
+    try {
+      await this.data.abrirDocumento(d);
+    } catch (err) {
+      console.error(err);
+      await this.aviso('No se pudo abrir el documento');
+    }
+  }
+
   async borrarDocumento(i: number) {
     const e = this.examen();
     if (!e || !this.editable()) return;
     const d = e.documentos[i];
+    // Si es el que acabas de subir, se quita también de la memoria
+    if (this.archivo()?.name === d.nombre) {
+      this.archivo.set(null);
+      this.guardado.set(false);
+    }
     await this.data.borrarArchivo(d);
     await this.guardar({ documentos: e.documentos.filter((_, k) => k !== i) });
   }

@@ -89,9 +89,9 @@
         </section>
       }
 
-      @if (examen()!.estado !== 'Finalizado') {
+      @if (examen()!.estado !== 'Finalizado' && examen()!.fichas?.length) {
         <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">
-          ESTUDIAR CON POMODORO
+          VER MIS FICHAS GUARDADAS
         </ion-button>
       }
 
@@ -169,7 +169,7 @@
           @for (d of examen()!.documentos; track d.ruta; let i = $index) {
             <li>
               <ion-icon name="document-text-outline"></ion-icon>
-              <a [href]="d.url" target="_blank" rel="noopener">{{ d.nombre }}</a>
+              <a [attr.href]="d.url || null" target="_blank" rel="noopener" (click)="abrirDocumento(d, $event)">{{ d.nombre }}</a>
               @if (editable()) {
                 <button type="button" class="btn-icono" (click)="borrarDocumento(i)" aria-label="Borrar documento">
                   <ion-icon name="trash-outline"></ion-icon>
@@ -187,22 +187,25 @@
           } @else if (!subiendo()) {
             <p class="ayuda" role="status">No se pudo guardar en la nube, pero puedes estudiar con «{{ f.name }}».</p>
           }
-          @if (editable()) {
-            <div class="campo-simple">
-              <label for="d-dificultad">¿Cuánto te cuesta este examen?</label>
-              <select id="d-dificultad" name="dificultad" [value]="dificultad()" (change)="cambiarDificultad($any($event.target).value)">
-                @for (d of dificultades; track d) {
-                  <option [value]="d" [selected]="d === dificultad()">{{ d }}</option>
-                }
-              </select>
-            </div>
-            <p class="ayuda">Con esto adaptamos la teoría y las fichas a la asignatura y a ti.</p>
-            <ion-button expand="block" [disabled]="preparando() || subiendo()" (click)="estudiar()">
-              {{ preparando() ? 'Preparando tu estudio…' : 'ESTUDIAR CON POMODORO' }}
-            </ion-button>
-            @if (errorEstudio()) {
-              <p class="ayuda" role="alert">{{ errorEstudio() }}</p>
-            }
+        }
+        @if (editable() && (archivo() || examen()!.documentos.length)) {
+          <div class="campo-simple">
+            <label for="d-dificultad">¿Cuánto te cuesta este examen?</label>
+            <select id="d-dificultad" name="dificultad" [value]="dificultad()" (change)="cambiarDificultad($any($event.target).value)">
+              @for (d of dificultades; track d) {
+                <option [value]="d" [selected]="d === dificultad()">{{ d }}</option>
+              }
+            </select>
+          </div>
+          <p class="ayuda">Usaremos todos tus documentos para crear la teoría y las fichas.</p>
+          <ion-button expand="block" [disabled]="preparando() || subiendo()" (click)="estudiar()">
+            {{ preparando() ? 'Preparando tu estudio…' : 'ESTUDIAR CON POMODORO' }}
+          </ion-button>
+          @if (preparando()) {
+            <app-aviso-espera />
+          }
+          @if (errorEstudio()) {
+            <p class="ayuda" role="alert">{{ errorEstudio() }}</p>
           }
         }
         @if (editable()) {
