@@ -124,7 +124,13 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
       ion-button {
         --color: #0f1b3d;
       }
+      /* Título centrado en toda la cabecera (el logo y los botones quedan a los lados) */
       ion-title {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        padding: 0 120px;
+        text-align: center;
         font-weight: 700;
       }
       .logo {
