@@ -18,6 +18,8 @@ import { DataService } from '../../services/data.service';
 import { textoDias, diasHasta } from '../../common/utils';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { SesionesComponent } from '../sesiones/sesiones.component';
+import { RecordatoriosComponent } from '../recordatorios/recordatorios.component';
+import { AgendaAvisosService } from '../../services/agenda-avisos.service';
 
 /**
  * Cabecera única para toda la app:
@@ -45,6 +47,7 @@ import { SesionesComponent } from '../sesiones/sesiones.component';
     IonLabel,
     AvatarComponent,
     SesionesComponent,
+    RecordatoriosComponent,
   ],
   template: `
     <ion-header class="ion-no-border">
@@ -61,7 +64,7 @@ import { SesionesComponent } from '../sesiones/sesiones.component';
           @if (campana()) {
             <ion-button (click)="abrirCampana($event)" aria-label="Avisos" class="btn-campana">
               <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
-              @if (data.proximos().length > 0 || data.haySesionPendiente()) {
+              @if (data.proximos().length > 0 || data.haySesionPendiente() || avisos.visibles().length > 0) {
                 <span class="punto"></span>
               }
             </ion-button>
@@ -82,6 +85,7 @@ import { SesionesComponent } from '../sesiones/sesiones.component';
       <ng-template>
         <ion-content>
           <app-sesiones />
+          <app-recordatorios [ocultarVacio]="true" />
           <ion-list lines="full">
             @if (data.proximos().length === 0) {
               <ion-item lines="none"><ion-label>No tienes exámenes cerca. ¡Todo al día!</ion-label></ion-item>
@@ -164,6 +168,7 @@ export class AppHeaderComponent {
   campana = input<boolean>(false);
 
   protected data = inject(DataService);
+  protected avisos = inject(AgendaAvisosService);
   private menu = inject(MenuController);
 
   campanaAbierta = signal(false);
@@ -176,6 +181,7 @@ export class AppHeaderComponent {
   }
 
   abrirCampana(ev: Event) {
+    this.avisos.actualizarHoy();
     this.evento.set(ev);
     this.campanaAbierta.set(true);
   }

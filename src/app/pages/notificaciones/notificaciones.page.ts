@@ -6,12 +6,13 @@ import { FILTROS, Filtro } from '../../common/models/focusstudy.model';
 import { diasHasta, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { SesionesComponent } from '../../components/sesiones/sesiones.component';
+import { RecordatoriosComponent } from '../../components/recordatorios/recordatorios.component';
 
 @Component({
   selector: 'app-notificaciones',
   templateUrl: './notificaciones.page.html',
   standalone: true,
-  imports: [RouterLink, IonContent, IonIcon, AppHeaderComponent, SesionesComponent],
+  imports: [RouterLink, IonContent, IonIcon, AppHeaderComponent, SesionesComponent, RecordatoriosComponent],
 })
 export class NotificacionesPage {
   protected data = inject(DataService);
