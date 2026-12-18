@@ -7,7 +7,7 @@ interface Apunte {
   id: string;
   texto: string;
   fecha: string; // yyyy-mm-dd
-  hecha: boolean;
+  hecho: boolean;
 }
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -151,7 +151,7 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
       .lista .texto {
         flex: 1;
       }
-      .lista .hecha .texto {
+      .lista .hecho .texto {
         text-decoration: line-through;
         opacity: 0.6;
       }
@@ -217,7 +217,7 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
       <ul class="lista">
         @for (a of pendientes(); track a.id) {
           <li>
-            <input type="checkbox" [checked]="a.hecha" (change)="alternar(a)" [attr.aria-label]="'Marcar ' + a.texto" />
+            <input type="checkbox" [checked]="a.hecho" (change)="alternar(a)" [attr.aria-label]="'Marcar ' + a.texto" />
             <span class="texto">{{ a.texto }}</span>
             <input
               type="date"
@@ -229,10 +229,10 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
           </li>
         }
         @for (a of hechos(); track a.id) {
-          <li class="hecha">
+          <li class="hecho">
             <input
               type="checkbox"
-              [checked]="a.hecha"
+              [checked]="a.hecho"
               (change)="alternar(a)"
               [attr.aria-label]="'Desmarcar ' + a.texto"
             />
@@ -258,12 +258,12 @@ export class AgendaComponent {
 
   pendientes = computed(() =>
     this.apuntes()
-      .filter((a) => !a.hecha)
+      .filter((a) => !a.hecho)
       .sort((a, b) => a.fecha.localeCompare(b.fecha)),
   );
   hechos = computed(() =>
     this.apuntes()
-      .filter((a) => a.hecha)
+      .filter((a) => a.hecho)
       .sort((a, b) => b.fecha.localeCompare(a.fecha)),
   );
 
@@ -283,7 +283,7 @@ export class AgendaComponent {
               id: d.id,
               texto: d.data()['texto'] ?? '',
               fecha: d.data()['fecha'] ?? '',
-              hecha: !!d.data()['hecha'],
+              hecho: !!d.data()['hecho'],
             })),
           ),
         (e) => console.error('agenda', e),
@@ -307,7 +307,7 @@ export class AgendaComponent {
       await addDoc(collection(db, 'users', u.uid, 'agenda'), {
         texto,
         fecha: this.fechaFinal(),
-        hecha: false,
+        hecho: false,
         creado: Date.now(),
       });
       this.entrada.set('');
@@ -319,7 +319,7 @@ export class AgendaComponent {
   }
 
   async alternar(a: Apunte) {
-    await this.cambiar(a, { hecha: !a.hecha });
+    await this.cambiar(a, { hecho: !a.hecho });
   }
 
   async cambiarFecha(a: Apunte, fecha: string) {

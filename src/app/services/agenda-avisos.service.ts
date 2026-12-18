@@ -7,7 +7,7 @@ export interface Apunte {
   id: string;
   texto: string;
   fecha: string; // yyyy-mm-dd
-  hecha: boolean;
+  hecho: boolean;
 }
 
 const iso = (d: Date): string =>
@@ -30,7 +30,7 @@ export class AgendaAvisosService {
   /** Sin hacer y con fecha de hoy o anterior. */
   visibles = computed(() =>
     this.apuntes()
-      .filter((a) => !a.hecha && a.fecha && a.fecha <= this.hoy())
+      .filter((a) => !a.hecho && a.fecha && a.fecha <= this.hoy())
       .sort((a, b) => a.fecha.localeCompare(b.fecha)),
   );
 
@@ -49,7 +49,7 @@ export class AgendaAvisosService {
               id: d.id,
               texto: d.data()['texto'] ?? '',
               fecha: d.data()['fecha'] ?? '',
-              hecha: !!d.data()['hecha'],
+              hecho: !!d.data()['hecho'],
             })),
           ),
         (e) => console.error('recordatorios', e),
@@ -69,8 +69,9 @@ export class AgendaAvisosService {
     return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
+  /** Marca la tarea como hecha: en el calendario se queda, pero tachada. */
   async hecha(a: Apunte) {
-    await this.cambiar(a, { hecha: true });
+    await this.cambiar(a, { hecho: true });
   }
 
   /** "Recordar para otro día": cambia la fecha de la tarea (y así se mueve también en el calendario). */
@@ -87,7 +88,7 @@ export class AgendaAvisosService {
       await updateDoc(doc(db, 'users', u.uid, 'agenda', a.id), { ...cambios });
     } catch (e) {
       console.error(e);
-      this.error.set('No se pudo guardar el cambio. Revisa tu conexión.');
+      this.error.set('No se pudo guardar el cambio.');
     }
   }
 }
