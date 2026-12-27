@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonProgressBar } from '@ionic/angular/standalone';
@@ -27,7 +27,31 @@ export class ListaExamenesPage {
     return (FILTROS as string[]).includes(p) ? (p as Filtro) : 'Todos';
   });
 
-  lista = computed(() => this.data.examenesFiltro(this.filtro()));
+  /** Texto del buscador. */
+  busqueda = signal('');
+
+  /** Busca en el nombre, la asignatura, las tareas y los documentos. */
+  lista = computed(() => {
+    const examenes = this.data.examenesFiltro(this.filtro());
+    const q = this.limpiar(this.busqueda().trim());
+    if (!q) return examenes;
+    return examenes.filter((e) =>
+      [
+        e.nombre,
+        this.data.nombreAsignatura(e.asignaturaId),
+        ...e.tareas.map((t) => t.texto),
+        ...e.documentos.map((d) => d.nombre),
+      ].some((texto) => this.limpiar(texto).includes(q)),
+    );
+  });
+
+  /** Sin mayúsculas ni tildes, para que "matematicas" encuentre "Matemáticas". */
+  private limpiar(texto: string): string {
+    return texto
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+  }
 
   etiqueta(f: Filtro): string {
     return f === 'Finalizado' ? 'Finalizados' : f;

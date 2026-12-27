@@ -10,6 +10,15 @@
       }
     </div>
 
+    <input
+      type="search"
+      placeholder="Buscar examen, asignatura, tarea o documento"
+      aria-label="Buscar"
+      style="width: 100%; box-sizing: border-box; padding: 10px 14px; margin-top: 10px; border-radius: 12px; border: 1px solid #cbd5e1; background: var(--fs-tarjeta, #fff); color: var(--fs-texto, #0f1b3d)"
+      [value]="busqueda()"
+      (input)="busqueda.set($any($event.target).value)"
+    />
+
     <p class="ayuda">Ordenados por fecha: arriba lo que antes tienes que estudiar.</p>
 
     <div class="rejilla">
@@ -36,7 +45,7 @@
     </div>
 
     @if (lista().length === 0) {
-      <p class="vacio">No hay exámenes en este filtro.</p>
+      <p class="vacio">{{ busqueda() ? 'No hay resultados para tu búsqueda.' : 'No hay exámenes en este filtro.' }}</p>
     }
 
     <a class="btn-grande" routerLink="/nuevo-examen">

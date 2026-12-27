@@ -16,6 +16,7 @@ import { EVALUACIONES, FILTROS, Filtro } from '../../common/models/focusstudy.mo
 import { fmtNota, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AsignaturaFormComponent } from '../../components/asignatura-form/asignatura-form.component';
+import { CalculadoraNotaComponent } from '../../components/calculadora-nota/calculadora-nota.component';
 
 const POR_DEFECTO = 2; // exámenes visibles por evaluación antes de "Ver más"
 
@@ -34,6 +35,7 @@ const POR_DEFECTO = 2; // exámenes visibles por evaluación antes de "Ver más"
     IonLabel,
     AppHeaderComponent,
     AsignaturaFormComponent,
+    CalculadoraNotaComponent,
   ],
 })
 export class AsignaturaDetallePage {

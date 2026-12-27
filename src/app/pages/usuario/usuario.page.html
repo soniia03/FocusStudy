@@ -16,7 +16,6 @@
         <p class="ayuda">Guardando foto…</p>
       }
       <h2>{{ auth.perfil()?.nombre }}</h2>
-      <p>{{ auth.perfil()?.email }}</p>
 
       <input #camara type="file" accept="image/*" capture="user" hidden (change)="fotoElegida($event)" />
       <input #galeria type="file" accept="image/*" hidden (change)="fotoElegida($event)" />

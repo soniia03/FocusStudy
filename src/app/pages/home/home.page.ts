@@ -7,6 +7,7 @@ import { Examen } from '../../common/models/focusstudy.model';
 import { fmtNota, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
+import { HoyTocaComponent } from '../../components/hoy-toca/hoy-toca.component';
 
 interface Celda {
   numero: number;
@@ -35,7 +36,7 @@ const MESES = [
   selector: 'app-home',
   templateUrl: './home.page.html',
   standalone: true,
-  imports: [RouterLink, IonContent, IonIcon, AppHeaderComponent, AvatarComponent],
+  imports: [RouterLink, IonContent, IonIcon, AppHeaderComponent, AvatarComponent, HoyTocaComponent],
 })
 export class HomePage {
   protected auth = inject(AuthService);

@@ -17,6 +17,7 @@ import { diasHasta, fmtNota, formatoFecha, intentosRestantes, mensajeNota, texto
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
 import { AvisoEsperaComponent } from '../../components/aviso-espera/aviso-espera.component';
+import { PlantillasChecklistComponent } from '../../components/plantillas-checklist/plantillas-checklist.component';
 
 @Component({
   selector: 'app-detalle-examen',
@@ -31,6 +32,7 @@ import { AvisoEsperaComponent } from '../../components/aviso-espera/aviso-espera
     IonProgressBar,
     AppHeaderComponent,
     EstudioComponent,
+    PlantillasChecklistComponent,
     AvisoEsperaComponent,
   ],
 })
@@ -190,9 +192,9 @@ export class DetalleExamenPage {
     } catch (err) {
       console.error(err);
       await this.aviso(
-        file.size > 5 * 1024 * 1024
-          ? 'Los archivos de más de 5 MB necesitan Firebase Storage, pero puedes estudiar con este archivo'
-          : 'No se pudo guardar el archivo (revisa tu conexión), pero puedes estudiar con él',
+          file.size > 5 * 1024 * 1024
+              ? 'Los archivos de más de 5 MB necesitan Firebase Storage, pero puedes estudiar con este archivo'
+              : 'No se pudo guardar el archivo (revisa tu conexión), pero puedes estudiar con él',
       );
     } finally {
       this.subiendo.set(false);
@@ -212,7 +214,7 @@ export class DetalleExamenPage {
     if (!e || this.preparando() || !this.editable()) return;
     if (this.intentos() <= 0) {
       this.errorEstudio.set(
-        'Ya no te quedan intentos de IA para este examen. Usa «Ir a Pomodoro» con lo que tienes guardado.',
+          'Ya no te quedan intentos de IA para este examen. Usa «Ir a Pomodoro» con lo que tienes guardado.',
       );
       return;
     }

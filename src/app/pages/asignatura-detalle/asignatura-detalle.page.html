@@ -50,6 +50,8 @@
         }
       </div>
 
+      <app-calculadora-nota [examenes]="examenesAsignatura()" />
+
       <h3 class="subtitulo">Evaluaciones</h3>
       <ion-accordion-group [multiple]="true">
         @for (ev of evaluaciones; track ev) {

@@ -133,6 +133,10 @@
 
       <app-estudio [examen]="examen()!"></app-estudio>
 
+      @if (editable()) {
+        <app-plantillas-checklist [examen]="examen()!" />
+      }
+
       <!-- Checklist -->
       <section class="seccion">
         <h3>Checklist de repaso</h3>

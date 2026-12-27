@@ -1,10 +1,14 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { AlertController } from '@ionic/angular/standalone';
 import {
+  EmailAuthProvider,
   GoogleAuthProvider,
   User,
   browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
+  linkWithCredential,
   onAuthStateChanged,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -25,6 +29,7 @@ export class AuthService {
   readonly listo: Promise<void>;
 
   private unsubPerfil?: Unsubscribe;
+  private alertas = inject(AlertController);
 
   constructor() {
     this.listo = new Promise<void>((resolve) => {
@@ -71,6 +76,13 @@ export class AuthService {
       foto: '',
       creado: Date.now(),
     });
+    // Al verificar el correo, Google se puede unir a esta cuenta sin quitar la contraseña.
+    try {
+      auth.languageCode = 'es';
+      await sendEmailVerification(cred.user);
+    } catch (e) {
+      console.error('verificación', e);
+    }
   }
 
   async entrar(email: string, password: string): Promise<void> {
@@ -93,6 +105,35 @@ export class AuthService {
         creado: Date.now(),
       });
     }
+    // Si esta cuenta todavía no tiene contraseña de FocusStudy, se ofrece crearla.
+    if (!cred.user.providerData.some((p) => p.providerId === 'password')) {
+      await this.pedirContrasena(cred.user);
+    }
+  }
+
+  /** Añade una contraseña a la misma cuenta, para entrar también escribiendo el correo. */
+  private async pedirContrasena(user: User): Promise<void> {
+    const alerta = await this.alertas.create({
+      header: 'Crea tu contraseña de FocusStudy',
+      message: 'Así podrás entrar con Google o con tu correo. Mínimo 6 caracteres.',
+      backdropDismiss: false,
+      inputs: [{ name: 'clave', type: 'password', placeholder: 'Contraseña nueva' }],
+      buttons: [
+        { text: 'Ahora no', role: 'cancel' },
+        {
+          text: 'Guardar',
+          handler: (datos: { clave: string }) => {
+            if (datos.clave.length < 6) return false;
+            void linkWithCredential(user, EmailAuthProvider.credential(user.email!, datos.clave)).catch((e) =>
+              console.error('contraseña', e),
+            );
+            return true;
+          },
+        },
+      ],
+    });
+    await alerta.present();
+    await alerta.onDidDismiss();
   }
 
   async salir(): Promise<void> {
@@ -126,9 +167,9 @@ export class AuthService {
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
       case 'auth/user-not-found':
-        return 'Correo o contraseña incorrectos.';
+        return 'Correo o contraseña incorrectos. Si te registraste con Google, usa "Continuar con Google".';
       case 'auth/email-already-in-use':
-        return 'Ese correo ya está registrado.';
+        return 'Ese correo ya está registrado. Inicia sesión o usa "Continuar con Google".';
       case 'auth/weak-password':
         return 'La contraseña debe tener al menos 6 caracteres.';
       case 'auth/too-many-requests':

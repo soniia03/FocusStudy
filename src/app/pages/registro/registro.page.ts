@@ -20,8 +20,32 @@ export class RegistroPage {
   repetir = '';
   /** Casilla "Acepto los términos y condiciones": sin marcarla no se crea la cuenta. */
   acepto = false;
+  /** Se pone a true al llegar al final de los términos. */
+  leido = signal(false);
   error = signal('');
   cargando = signal(false);
+
+  comprobarLectura(ev: Event) {
+    const caja = ev.target as HTMLElement;
+    if (caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 5) this.leido.set(true);
+  }
+
+  async google() {
+    if (!this.acepto) {
+      this.error.set('Marca "Acepto los términos y condiciones" para crear la cuenta.');
+      return;
+    }
+    this.error.set('');
+    this.cargando.set(true);
+    try {
+      await this.auth.entrarConGoogle();
+      await this.router.navigate(['/usuario'], { replaceUrl: true });
+    } catch (e) {
+      this.error.set(this.auth.mensajeError(e));
+    } finally {
+      this.cargando.set(false);
+    }
+  }
 
   async registrar() {
     if (!this.nombre.trim() || !this.email.trim() || !this.password) {

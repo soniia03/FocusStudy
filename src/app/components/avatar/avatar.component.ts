@@ -8,7 +8,7 @@ import { AuthService } from '../../services/auth.service';
   template: `
     <div class="av" [style.width.px]="tam()" [style.height.px]="tam()" [style.font-size.px]="tam() * 0.42">
       @if (foto()) {
-        <img [src]="foto()" alt="Foto de perfil" />
+        <img [src]="foto()" alt="Foto de perfil" referrerpolicy="no-referrer" />
       } @else {
         <span>{{ inicial() }}</span>
       }
@@ -39,6 +39,7 @@ import { AuthService } from '../../services/auth.service';
 export class AvatarComponent {
   tam = input<number>(36);
   private auth = inject(AuthService);
-  foto = computed(() => this.auth.perfil()?.foto ?? '');
+  // Primero la foto que hayas subido; si no hay, la de tu cuenta de Google.
+  foto = computed(() => this.auth.perfil()?.foto || this.auth.usuario()?.photoURL || '');
   inicial = computed(() => (this.auth.perfil()?.nombre ?? '?').trim().charAt(0).toUpperCase() || '?');
 }
