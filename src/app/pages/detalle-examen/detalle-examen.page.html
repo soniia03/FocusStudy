@@ -1,16 +1,16 @@
 <app-header titulo="Ficha de examen"></app-header>
 
 <ion-content class="fondo-app">
-  <div class="contenedor">
+  <div class="det">
     @if (!examen()) {
       <p class="vacio">No se encontró este examen.</p>
-      <a class="btn-grande" routerLink="/lista-examenes/Todos">Volver a mis exámenes</a>
+      <a class="b b-marca" routerLink="/lista-examenes/Todos">Volver a mis exámenes</a>
     } @else {
-      <!-- Paginación entre los exámenes del filtro -->
-      <div class="paginacion">
-        <a class="btn-volver" [routerLink]="['/lista-examenes', filtro()]">
-          <ion-icon name="arrow-back-outline"></ion-icon> Volver a la lista
-        </a>
+      <nav class="volver">
+        <a [routerLink]="['/lista-examenes', filtro()]"><ion-icon name="arrow-back-outline"></ion-icon> Volver a la lista</a>
+      </nav>
+
+      <header class="hero">
         @if (lista().length > 1 && indice() >= 0) {
           <div class="pag-ctrl">
             <button type="button" class="btn-flecha" [disabled]="indice() === 0" (click)="ir(-1)" aria-label="Examen anterior">
@@ -22,232 +22,204 @@
             </button>
           </div>
         }
-      </div>
-
-      <!-- Cabecera -->
-      <div class="ficha-cab">
-        <span class="franja-h" [style.background]="asignatura()?.color || '#64748b'"></span>
-        <p class="t-asig">{{ asignatura()?.nombre || 'Sin asignatura' }} · {{ examen()!.evaluacion }}</p>
         <h2>{{ examen()!.nombre }}</h2>
-        <div class="fila-meta">
-          <span class="estado" [attr.data-estado]="examen()!.estado">{{ examen()!.estado }}</span>
-          <span class="fecha">{{ fecha(examen()!.fecha) }}</span>
-        </div>
-        <div class="chips-info">
-          <span class="chip-info">Vale {{ examen()!.peso }} %</span>
-          <span class="chip-info">Mínimo: {{ fmtNota(examen()!.notaMinima) }}</span>
-          @if (examen()!.duracionMin) {
-            <span class="chip-info">Dura {{ examen()!.duracionMin }} min</span>
-          }
-          @if (examen()!.minutosDia) {
-            <span class="chip-info">Estudio {{ examen()!.minutosDia }} min/día</span>
-          }
-          @if (examen()!.notaPensada !== null) {
-            <span class="chip-info" [class.rojo]="(examen()!.notaPensada ?? 0) < 5" [class.verde]="(examen()!.notaPensada ?? 0) >= 5">
-              Pensada: {{ fmtNota(examen()!.notaPensada) }}
-            </span>
-          }
-        </div>
+        <p>{{ asignatura()?.nombre || 'Sin asignatura' }} · {{ examen()!.evaluacion }} · vale el {{ examen()!.peso }} % · mínimo {{ fmtNota(examen()!.notaMinima) }}</p>
+        <p>{{ examen()!.estado }}@if (examen()!.duracionMin) { · dura {{ examen()!.duracionMin }} min }@if (examen()!.minutosDia) { · estudio {{ examen()!.minutosDia }} min/día }@if (examen()!.notaPensada !== null) { · pensada {{ fmtNota(examen()!.notaPensada) }} }</p>
 
         @if (examen()!.estado === 'Finalizado') {
-          <div class="nota-final" [class.rojo]="(examen()!.notaReal ?? 0) < 5" [class.verde]="(examen()!.notaReal ?? 0) >= 5">
-            <small>Tu nota</small>
-            <strong>{{ fmtNota(examen()!.notaReal) }}</strong>
-            @if ((examen()!.notaReal ?? 0) >= examen()!.notaMinima) {
-              <span>Has superado el mínimo ({{ fmtNota(examen()!.notaMinima) }}) 🎉</span>
-            } @else {
-              <span>No llegaste al mínimo ({{ fmtNota(examen()!.notaMinima) }}), pero la recuperación está para eso. ¡Ánimo!</span>
-            }
-          </div>
-        } @else {
-          <div class="cuenta-atras">
-            <ion-icon name="alarm-outline"></ion-icon>
-            <strong>{{ textoDias() }}</strong>
-          </div>
-        }
-      </div>
-
-      @if (!editable()) {
-        <p class="aviso-bloqueo">
-          <ion-icon name="lock-closed-outline"></ion-icon>
-          {{ examen()!.estado === 'En espera' ? 'Ficha bloqueada: estás esperando tu nota. El Pomodoro de este examen ya está cerrado.' : 'Examen finalizado.' }}
-        </p>
-      }
-
-      @if (editable()) {
-        @if (pomo(); as r) {
-          <section class="seccion">
-            <h3>Pomodoro terminado</h3>
-            <p>
-              @if (r === 'si') { ¡Genial! Has acabado{{ tareaPomo() ? ' «' + tareaPomo() + '»' : '' }}. }
-              @else if (r === 'casi') { Casi lo tienes{{ tareaPomo() ? ' («' + tareaPomo() + '»)' : '' }}. }
-              @else { No te dio tiempo{{ tareaPomo() ? ' con «' + tareaPomo() + '»' : '' }}, no pasa nada. }
-              Marca en el checklist lo que ya has repasado.
-            </p>
-            <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id, tarea: tareaPomo() || null }">
-              VOLVER AL POMODORO
-            </ion-button>
-          </section>
-        }
-      }
-
-      @if (editable() && examen()!.fichas?.length) {
-        <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">
-          IR A POMODORO
-        </ion-button>
-        <p class="ayuda">Aquí tienes todo lo que ya has guardado para repetirlo con el temporizador.</p>
-      }
-
-      @if (editable() && examen()!.fichas?.length) {
-        <ion-button expand="block" fill="outline" [routerLink]="['/simulacro', examen()!.id]">SIMULACRO DE EXAMEN</ion-button>
-      }
-      <ion-button expand="block" fill="outline" (click)="exportarCalendario()">AÑADIR AL CALENDARIO (.ics)</ion-button>
-      <ion-button expand="block" fill="outline" (click)="compartir()">COMPARTIR CON UN COMPAÑERO</ion-button>
-
-      <!-- Nota que piensas sacar -->
-      <section class="seccion">
-        <h3>Nota que piensas sacar</h3>
-        @if (editable()) {
-          <div class="nota-pensada" [class.rojo]="!pensadaVerde()" [class.verde]="pensadaVerde()">
-            <strong>{{ fmtNota(pensada()) }}</strong>
-          </div>
-          <input class="rango" type="range" min="0" max="10" step="0.5" [value]="pensada()" (input)="pensada.set(+$any($event.target).value)" aria-label="Nota que piensas sacar" />
-          <p class="mensaje-nota" [class.rojo]="!pensadaVerde()" [class.verde]="pensadaVerde()">{{ mensaje() }}</p>
-          <ion-button expand="block" color="dark" (click)="confirmarPensada()">YA ESTÁ: ESA ES MI NOTA</ion-button>
-        } @else {
-          <div class="nota-pensada" [class.rojo]="(examen()!.notaPensada ?? 0) < 5" [class.verde]="(examen()!.notaPensada ?? 0) >= 5">
-            <strong>{{ fmtNota(examen()!.notaPensada) }}</strong>
-          </div>
-        }
-      </section>
-
-      <!-- Registrar nota real -->
-      @if (examen()!.estado === 'En espera') {
-        <section class="seccion">
-          <h3>¿Ya tienes tu nota?</h3>
-          @if (!mostrandoReal()) {
-            <ion-button expand="block" color="success" (click)="mostrandoReal.set(true)">YA TENGO MI NOTA</ion-button>
+          <p class="quedan">Tu nota: {{ fmtNota(examen()!.notaReal) }}</p>
+          @if ((examen()!.notaReal ?? 0) >= examen()!.notaMinima) {
+            <p>Has superado el mínimo ({{ fmtNota(examen()!.notaMinima) }}) 🎉</p>
           } @else {
-            <div class="nota-real-form">
-              <input class="input-nota" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 - 10" [value]="notaRealTxt() ?? ''" (input)="notaRealTxt.set($any($event.target).value === '' ? null : +$any($event.target).value)" aria-label="Nota real" />
-              <ion-button color="success" (click)="registrarReal()">ENVIAR</ion-button>
-              <ion-button fill="clear" color="medium" (click)="mostrandoReal.set(false)">Cancelar</ion-button>
+            <p>No llegaste al mínimo ({{ fmtNota(examen()!.notaMinima) }}), pero la recuperación está para eso. ¡Ánimo!</p>
+          }
+        } @else {
+          <p class="quedan">{{ textoDias() }}</p>
+          <div class="dias" aria-hidden="true">
+            @for (m of marcas(); track $index) { <span></span> }
+          </div>
+          <div class="extremos"><span>Hoy</span><span>Examen: {{ fecha(examen()!.fecha) }}</span></div>
+        }
+      </header>
+
+      <div class="cuerpo">
+        @if (!editable()) {
+          <p class="aviso-bloqueo">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            {{ examen()!.estado === 'En espera' ? 'Ficha bloqueada: estás esperando tu nota. El Pomodoro de este examen ya está cerrado.' : 'Examen finalizado.' }}
+          </p>
+        }
+
+        @if (editable()) {
+          @if (pomo(); as r) {
+            <section class="seccion">
+              <h3>Pomodoro terminado</h3>
+              <p>
+                @if (r === 'si') { ¡Genial! Has acabado{{ tareaPomo() ? ' «' + tareaPomo() + '»' : '' }}. }
+                @else if (r === 'casi') { Casi lo tienes{{ tareaPomo() ? ' («' + tareaPomo() + '»)' : '' }}. }
+                @else { No te dio tiempo{{ tareaPomo() ? ' con «' + tareaPomo() + '»' : '' }}, no pasa nada. }
+                Marca en el checklist lo que ya has repasado.
+              </p>
+              <a class="b b-marca" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id, tarea: tareaPomo() || null }">
+                Volver al Pomodoro
+              </a>
+            </section>
+          }
+        }
+
+        <app-estudio [examen]="examen()!"></app-estudio>
+
+        @if (editable()) {
+          <app-plantillas-checklist [examen]="examen()!" />
+        }
+
+        <section>
+          <div class="fila"><h3>Tu repaso</h3><span>{{ progreso() }} %</span></div>
+          <ion-progress-bar [value]="progreso() / 100"></ion-progress-bar>
+          <ul class="tareas">
+            @for (t of examen()!.tareas; track t.id) {
+              <li [class.hoy]="editable() && t.id === tareaHoy()?.id" [class.hecha]="t.hecha">
+                <label>
+                  <input type="checkbox" [checked]="t.hecha" [disabled]="!editable()" (change)="alternarTarea(t)" />
+                  <span>{{ t.texto }}</span>
+                </label>
+                @if (editable()) {
+                  <button type="button" class="x" (click)="borrarTarea(t)" aria-label="Borrar tarea"><ion-icon name="trash-outline"></ion-icon></button>
+                }
+              </li>
+              @if (editable() && t.id === tareaHoy()?.id && examen()!.fichas?.length) {
+                <li class="suelto">
+                  <a class="b b-teal" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id, tarea: t.texto }">Estudiar esto con Pomodoro</a>
+                </li>
+              }
+            }
+          </ul>
+          @if (examen()!.tareas.length === 0) {
+            <p class="ayuda">Aún no hay tareas. Añade lo que tienes que repasar.</p>
+          }
+          @if (editable()) {
+            <form class="nueva" (ngSubmit)="anadirTarea()">
+              <input type="text" name="tarea" aria-label="Nueva tarea" placeholder="Nueva tarea (ej: resumen tema 3)" [(ngModel)]="nuevaTarea" />
+              <button type="submit" class="b b-marca">Añadir</button>
+            </form>
+          }
+          @if (editable() && examen()!.fichas?.length) {
+            <a class="b b-suave" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">Ir a Pomodoro</a>
+            <p class="ayuda">Aquí tienes todo lo que ya has guardado para repetirlo con el temporizador.</p>
+          }
+        </section>
+
+        <!-- Documentos -->
+        <section class="seccion">
+          <h3>Tu temario</h3>
+          <ul class="docs">
+            @for (d of examen()!.documentos; track d.ruta; let i = $index) {
+              <li>
+                <ion-icon name="document-text-outline"></ion-icon>
+                <a [attr.href]="d.url || null" target="_blank" rel="noopener" (click)="abrirDocumento(d, $event)">{{ d.nombre }}</a>
+                @if (editable()) {
+                  <button type="button" class="btn-icono" (click)="borrarDocumento(i)" aria-label="Borrar documento">
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+          @if (examen()!.documentos.length === 0) {
+            <p class="ayuda">Sin documentos.</p>
+          }
+          @if (archivo(); as f) {
+            @if (guardado()) {
+              <p class="ayuda" role="status">✓ Guardado</p>
+            } @else if (!subiendo()) {
+              <p class="ayuda" role="status">No se pudo guardar en la nube, pero puedes estudiar con «{{ f.name }}».</p>
+            }
+          }
+          @if (editable() && (archivo() || examen()!.documentos.length)) {
+            <div class="campo-simple">
+              <label for="d-dificultad">¿Cuánto te cuesta este examen?</label>
+              <select id="d-dificultad" name="dificultad" [value]="dificultad()" (change)="cambiarDificultad($any($event.target).value)">
+                @for (d of dificultades; track d) {
+                  <option [value]="d" [selected]="d === dificultad()">{{ d }}</option>
+                }
+              </select>
+            </div>
+            <p class="ayuda">Usaremos todos tus documentos para crear la teoría y las fichas.</p>
+            <p class="ayuda" role="status">
+              @if (intentos() === 0) {
+                Ya no te quedan intentos de IA para este examen. Entra en «Ir a Pomodoro» para repasar lo que ya tienes guardado.
+              } @else if (intentos() === 1) {
+                Te queda 1 intento de IA para este examen. Cuanto más cerca esté el examen, menos intentos tienes.
+              } @else {
+                Te quedan {{ intentos() }} intentos de IA para este examen. Cuanto más cerca esté el examen, menos intentos tienes.
+              }
+            </p>
+            <button type="button" class="b b-marca" [disabled]="preparando() || subiendo() || intentos() === 0" (click)="estudiar()">
+              {{ preparando() ? 'Preparando tu estudio…' : 'Crear guía y fichas' }}
+            </button>
+            @if (preparando()) {
+              <app-aviso-espera />
+            }
+            @if (errorEstudio()) {
+              <p class="ayuda" role="alert">{{ errorEstudio() }}</p>
+            }
+          }
+          @if (editable()) {
+            <label class="btn-subir">
+              <ion-icon name="cloud-upload-outline"></ion-icon>
+              {{ subiendo() ? 'Subiendo…' : 'Subir documento' }}
+              <input type="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" [disabled]="subiendo()" (change)="subirDocumento($event)" />
+            </label>
+          }
+        </section>
+
+        @if (editable() && examen()!.fichas?.length) {
+          <a class="b b-suave" [routerLink]="['/simulacro', examen()!.id]">Hacer un simulacro</a>
+        }
+
+        <!-- Nota que piensas sacar -->
+        <section class="seccion">
+          <h3>Nota que piensas sacar</h3>
+          @if (editable()) {
+            <div class="nota-pensada" [class.rojo]="!pensadaVerde()" [class.verde]="pensadaVerde()">
+              <strong>{{ fmtNota(pensada()) }}</strong>
+            </div>
+            <input class="rango" type="range" min="0" max="10" step="0.5" [value]="pensada()" (input)="pensada.set(+$any($event.target).value)" aria-label="Nota que piensas sacar" />
+            <p class="mensaje-nota" [class.rojo]="!pensadaVerde()" [class.verde]="pensadaVerde()">{{ mensaje() }}</p>
+            <button type="button" class="b b-marca" (click)="confirmarPensada()">Ya está: esa es mi nota</button>
+          } @else {
+            <div class="nota-pensada" [class.rojo]="(examen()!.notaPensada ?? 0) < 5" [class.verde]="(examen()!.notaPensada ?? 0) >= 5">
+              <strong>{{ fmtNota(examen()!.notaPensada) }}</strong>
             </div>
           }
         </section>
-      }
 
-      <app-estudio [examen]="examen()!"></app-estudio>
-
-      @if (editable()) {
-        <app-plantillas-checklist [examen]="examen()!" />
-      }
-
-      <!-- Checklist -->
-      <section class="seccion">
-        <h3>Checklist de repaso</h3>
-        <div class="progreso-txt"><span>Progreso</span><span>{{ progreso() }}%</span></div>
-        <ion-progress-bar [value]="progreso() / 100"></ion-progress-bar>
-
-        <ul class="checklist">
-          @for (t of examen()!.tareas; track t.id) {
-            <li>
-              <label [class.hecha]="t.hecha">
-                <input type="checkbox" [checked]="t.hecha" [disabled]="!editable()" (change)="alternarTarea(t)" />
-                <span>{{ t.texto }}</span>
-              </label>
-              @if (editable()) {
-                <button type="button" class="btn-icono" (click)="borrarTarea(t)" aria-label="Borrar tarea">
-                  <ion-icon name="trash-outline"></ion-icon>
-                </button>
-              }
-            </li>
-          }
-        </ul>
-        @if (examen()!.tareas.length === 0) {
-          <p class="ayuda">Aún no hay tareas. Añade lo que tienes que repasar.</p>
-        }
-        @if (editable()) {
-          <form class="nueva-tarea" (ngSubmit)="anadirTarea()">
-            <input type="text" name="tarea" placeholder="Nueva tarea (ej: resumen tema 3)" [(ngModel)]="nuevaTarea" />
-            <ion-button type="submit" size="small" color="dark">Añadir</ion-button>
-          </form>
-        }
-      </section>
-
-      <!-- Documentos -->
-      <section class="seccion">
-        <h3>Documentos</h3>
-        <ul class="docs">
-          @for (d of examen()!.documentos; track d.ruta; let i = $index) {
-            <li>
-              <ion-icon name="document-text-outline"></ion-icon>
-              <a [attr.href]="d.url || null" target="_blank" rel="noopener" (click)="abrirDocumento(d, $event)">{{ d.nombre }}</a>
-              @if (editable()) {
-                <button type="button" class="btn-icono" (click)="borrarDocumento(i)" aria-label="Borrar documento">
-                  <ion-icon name="trash-outline"></ion-icon>
-                </button>
-              }
-            </li>
-          }
-        </ul>
-        @if (examen()!.documentos.length === 0) {
-          <p class="ayuda">Sin documentos.</p>
-        }
-        @if (archivo(); as f) {
-          @if (guardado()) {
-            <p class="ayuda" role="status">✓ Guardado</p>
-          } @else if (!subiendo()) {
-            <p class="ayuda" role="status">No se pudo guardar en la nube, pero puedes estudiar con «{{ f.name }}».</p>
-          }
-        }
-        @if (editable() && (archivo() || examen()!.documentos.length)) {
-          <div class="campo-simple">
-            <label for="d-dificultad">¿Cuánto te cuesta este examen?</label>
-            <select id="d-dificultad" name="dificultad" [value]="dificultad()" (change)="cambiarDificultad($any($event.target).value)">
-              @for (d of dificultades; track d) {
-                <option [value]="d" [selected]="d === dificultad()">{{ d }}</option>
-              }
-            </select>
-          </div>
-          <p class="ayuda">Usaremos todos tus documentos para crear la teoría y las fichas.</p>
-          <p class="ayuda" role="status">
-            @if (intentos() === 0) {
-              Ya no te quedan intentos de IA para este examen. Entra en «Ir a Pomodoro» para repasar lo que ya tienes guardado.
-            } @else if (intentos() === 1) {
-              Te queda 1 intento de IA para este examen. Cuanto más cerca esté el examen, menos intentos tienes.
+        <!-- Registrar nota real -->
+        @if (examen()!.estado === 'En espera') {
+          <section class="seccion">
+            <h3>¿Ya tienes tu nota?</h3>
+            @if (!mostrandoReal()) {
+              <button type="button" class="b b-marca" (click)="mostrandoReal.set(true)">Ya tengo mi nota</button>
             } @else {
-              Te quedan {{ intentos() }} intentos de IA para este examen. Cuanto más cerca esté el examen, menos intentos tienes.
+              <div class="nota-real-form">
+                <input class="input-nota" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 - 10" [value]="notaRealTxt() ?? ''" (input)="notaRealTxt.set($any($event.target).value === '' ? null : +$any($event.target).value)" aria-label="Nota real" />
+                <button type="button" class="b b-marca" (click)="registrarReal()">Enviar</button>
+                <button type="button" class="b b-suave" (click)="mostrandoReal.set(false)">Cancelar</button>
+              </div>
             }
-          </p>
-          <ion-button expand="block" [disabled]="preparando() || subiendo() || intentos() === 0" (click)="estudiar()">
-            {{ preparando() ? 'Preparando tu estudio…' : 'CREAR ESTUDIO CON IA' }}
-          </ion-button>
-          @if (preparando()) {
-            <app-aviso-espera />
-          }
-          @if (errorEstudio()) {
-            <p class="ayuda" role="alert">{{ errorEstudio() }}</p>
-          }
+          </section>
         }
-        @if (editable()) {
-          <label class="btn-subir">
-            <ion-icon name="cloud-upload-outline"></ion-icon>
-            {{ subiendo() ? 'Subiendo…' : 'Subir documento' }}
-            <input type="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" [disabled]="subiendo()" (change)="subirDocumento($event)" />
-          </label>
-        }
-      </section>
 
-      <!-- Notas -->
-      <section class="seccion">
-        <h3>Notas</h3>
-        <textarea class="area-notas" rows="4" placeholder="Apuntes rápidos, dudas, qué entra…" [value]="notasTxt()" (input)="notasTxt.set($any($event.target).value)" (blur)="guardarNotas()"></textarea>
-      </section>
+        <!-- Notas -->
+        <section class="seccion">
+          <h3>Notas</h3>
+          <textarea class="area-notas" rows="4" placeholder="Apuntes rápidos, dudas, qué entra…" [value]="notasTxt()" (input)="notasTxt.set($any($event.target).value)" (blur)="guardarNotas()"></textarea>
+        </section>
 
-      <ion-button expand="block" fill="clear" color="danger" (click)="eliminar()">
-        <ion-icon slot="start" name="trash-outline"></ion-icon> Eliminar examen
-      </ion-button>
+        <button type="button" class="b b-suave" (click)="exportarCalendario()">Añadir al calendario (.ics)</button>
+        <button type="button" class="b b-suave" (click)="compartir()">Compartir con un compañero</button>
+        <button type="button" class="b b-borrar" (click)="eliminar()"><ion-icon name="trash-outline"></ion-icon> Eliminar examen</button>
+      </div>
     }
   </div>
 </ion-content>

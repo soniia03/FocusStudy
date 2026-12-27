@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AlertController,
-  IonButton,
   IonContent,
   IonIcon,
   IonProgressBar,
@@ -24,12 +23,12 @@ import { PlantillasChecklistComponent } from '../../components/plantillas-checkl
 @Component({
   selector: 'app-detalle-examen',
   templateUrl: './detalle-examen.page.html',
+  styleUrls: ['./detalle-examen.page.scss'],
   standalone: true,
   imports: [
     FormsModule,
     RouterLink,
     IonContent,
-    IonButton,
     IonIcon,
     IonProgressBar,
     AppHeaderComponent,
@@ -134,6 +133,11 @@ export class DetalleExamenPage {
 
   mensaje = computed(() => mensajeNota(this.pensada()));
   pensadaVerde = computed(() => this.pensada() >= 5);
+
+  /** Una marca por cada día que queda (máximo 60). */
+  marcas = computed(() => Array.from({ length: Math.min(Math.max(this.dias() ?? 0, 0), 60) }));
+  /** Primera tarea sin hacer: la que toca ahora. */
+  tareaHoy = computed(() => this.examen()?.tareas.find((t) => !t.hecha));
 
   // ---------- Navegación ----------
   ir(delta: number) {
@@ -340,12 +344,15 @@ export class DetalleExamenPage {
       const web = location.hostname !== 'localhost';
       const texto = web ? `${location.origin}/importar/${codigo}` : codigo;
       const a = await this.alerta.create({
-        header: 'Ficha compartida',
-        message: `Código: ${codigo}. Se comparte una copia del checklist, la guía y las fichas; no tus notas ni documentos.`,
+        cssClass: 'alerta-nota',
+        header: '¡Ficha compartida!',
+        subHeader: codigo,
+        message: 'Pásale este código a tu compañero. Recibirá el checklist, la guía y las fichas, pero no tus notas ni documentos.',
         buttons: [
-          { text: 'Cerrar', role: 'cancel' },
+          { text: 'Cerrar', role: 'cancel', cssClass: 'boton-cancelar' },
           {
             text: web ? 'Copiar enlace' : 'Copiar código',
+            cssClass: 'boton-confirmar',
             handler: () => {
               void navigator.clipboard
                   .writeText(texto)
