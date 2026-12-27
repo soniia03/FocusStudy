@@ -68,6 +68,8 @@ export interface Examen {
   dificultad?: string;
   guia?: Tema[];
   fichas?: Ficha[];
+  /** Veces que ya se ha usado la IA para crear el estudio de este examen. */
+  intentosIA?: number;
   id: string;
   asignaturaId: string;
   nombre: string;

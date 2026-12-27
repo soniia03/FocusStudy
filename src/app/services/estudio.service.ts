@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { doc, getDoc } from 'firebase/firestore';
 import { getBytes, ref } from 'firebase/storage';
 import { Documento, Examen, Ficha, Tema } from '../common/models/focusstudy.model';
+import { diasHasta, intentosRestantes } from '../common/utils';
 import { AuthService } from './auth.service';
 import { DataService } from './data.service';
 import { db, storage } from './firebase';
@@ -76,6 +77,10 @@ export class EstudioService {
    * Devuelve el título del primer tema para abrir el Pomodoro con él.
    */
   async preparar(e: Examen, reciente: File | null, dificultad: string): Promise<string> {
+    if (intentosRestantes(e.intentosIA ?? 0, diasHasta(e.fecha)) <= 0)
+      throw new Error(
+        'Ya no te quedan intentos de IA para este examen. Usa «Ir a Pomodoro» con lo que tienes guardado.',
+      );
     const archivos: File[] = reciente ? [reciente] : [];
     for (const d of e.documentos) {
       if (d.nombre !== reciente?.name) archivos.push(await this.leerDocumento(d));
@@ -107,7 +112,13 @@ ${this.instruccionesFormato(formato)}`,
       .map((t) => `Repasar: ${t.titulo}`)
       .filter((texto) => !e.tareas.some((x) => x.texto === texto))
       .map((texto) => ({ id: crypto.randomUUID(), texto, hecha: false }));
-    await this.data.actualizarExamen(e.id, { guia: r.temas, fichas, dificultad, tareas: [...e.tareas, ...nuevas] });
+    await this.data.actualizarExamen(e.id, {
+      guia: r.temas,
+      fichas,
+      dificultad,
+      tareas: [...e.tareas, ...nuevas],
+      intentosIA: (e.intentosIA ?? 0) + 1,
+    });
     return r.temas[0].titulo;
   }
 }

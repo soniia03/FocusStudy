@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { modeloIA } from './firebase';
+import { modeloEstudio, modeloIA } from './firebase';
 
 @Injectable({ providedIn: 'root' })
 export class IaService {
@@ -35,7 +35,7 @@ export class IaService {
     let t: string;
     try {
       const r = await this.conReintentos(() =>
-        modeloIA.generateContent(partes as Parameters<typeof modeloIA.generateContent>[0]),
+        modeloEstudio.generateContent(partes as Parameters<typeof modeloEstudio.generateContent>[0]),
       );
       t = r.response.text();
     } catch (e) {
@@ -79,6 +79,7 @@ export class IaService {
     }
     if (/app ?check|\b401\b|\b403\b/i.test(texto))
       return 'No se ha podido verificar la app. Recarga la página y vuelve a probar.';
+    if (/timeout/i.test(texto)) return 'La IA ha tardado demasiado. Prueba con menos documentos o con uno más corto.';
     if (/failed to fetch|network|load failed/i.test(texto))
       return 'No hay conexión. Revisa internet y vuelve a probar.';
     return 'No se ha podido preparar el estudio. Vuelve a intentarlo.';

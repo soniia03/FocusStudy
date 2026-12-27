@@ -3,7 +3,7 @@ import { browserSessionPersistence, initializeAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
-import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
+import { getAI, getGenerativeModel, GoogleAIBackend, ThinkingLevel } from 'firebase/ai';
 import { environment } from '../../environments/environment';
 
 export const firebaseApp = initializeApp(environment.firebaseConfig);
@@ -23,5 +23,21 @@ if (environment.recaptchaKey) {
 
 // IA (Firebase AI Logic con Gemini). Va después de crear firebaseApp.
 const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
-// Si este modelo da error, cambia el nombre por el que indique la documentación de Firebase AI Logic.
-export const modeloIA = getGenerativeModel(ai, { model: 'gemini-3.8-flash' });
+
+const MODELO = 'gemini-3.8-flash'; // Si da error, cambia el nombre por el que indique Firebase AI Logic.
+
+// Por defecto el SDK espera 3 minutos; lo subimos a 5 para documentos largos.
+const peticion = { timeout: 5 * 60 * 1000 };
+
+// Razonamiento corto: la IA contesta antes. Si el modelo se queja de "thinking", borra la línea thinkingConfig.
+const razonar = { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } };
+
+/** Para textos cortos (los mensajes de Foco). */
+export const modeloIA = getGenerativeModel(ai, { model: MODELO, generationConfig: { ...razonar } }, peticion);
+
+/** Para crear guía y fichas: la respuesta viene directamente como JSON. */
+export const modeloEstudio = getGenerativeModel(
+  ai,
+  { model: MODELO, generationConfig: { responseMimeType: 'application/json', ...razonar } },
+  peticion,
+);

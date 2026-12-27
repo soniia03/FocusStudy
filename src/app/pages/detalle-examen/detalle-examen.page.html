@@ -93,8 +93,9 @@
 
       @if (editable() && examen()!.fichas?.length) {
         <ion-button expand="block" routerLink="/pomodoro" [queryParams]="{ examen: examen()!.id }">
-          VER MIS FICHAS GUARDADAS
+          IR A POMODORO
         </ion-button>
+        <p class="ayuda">Aquí tienes todo lo que ya has guardado para repetirlo con el temporizador.</p>
       }
 
       <!-- Nota que piensas sacar -->
@@ -200,8 +201,17 @@
             </select>
           </div>
           <p class="ayuda">Usaremos todos tus documentos para crear la teoría y las fichas.</p>
-          <ion-button expand="block" [disabled]="preparando() || subiendo()" (click)="estudiar()">
-            {{ preparando() ? 'Preparando tu estudio…' : 'ESTUDIAR CON POMODORO' }}
+          <p class="ayuda" role="status">
+            @if (intentos() === 0) {
+              Ya no te quedan intentos de IA para este examen. Entra en «Ir a Pomodoro» para repasar lo que ya tienes guardado.
+            } @else if (intentos() === 1) {
+              Te queda 1 intento de IA para este examen. Cuanto más cerca esté el examen, menos intentos tienes.
+            } @else {
+              Te quedan {{ intentos() }} intentos de IA para este examen. Cuanto más cerca esté el examen, menos intentos tienes.
+            }
+          </p>
+          <ion-button expand="block" [disabled]="preparando() || subiendo() || intentos() === 0" (click)="estudiar()">
+            {{ preparando() ? 'Preparando tu estudio…' : 'CREAR ESTUDIO CON IA' }}
           </ion-button>
           @if (preparando()) {
             <app-aviso-espera />

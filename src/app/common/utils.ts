@@ -175,3 +175,20 @@ export function detectarFecha(texto: string, desde: Date = new Date()): string |
   }
   return null;
 }
+/**
+ * Cuántas veces en total se puede usar la IA para crear el estudio de un examen.
+ * Cuanto más cerca está el examen, menos intentos: ya toca repasar con lo que tienes.
+ * Para cambiar los números, toca solo esta función.
+ */
+export function intentosPermitidos(dias: number | null): number {
+  if (dias === null || dias >= 14) return 5;
+  if (dias >= 7) return 4;
+  if (dias >= 3) return 3;
+  if (dias >= 1) return 2;
+  return 1;
+}
+
+/** Intentos de IA que le quedan a un examen. */
+export function intentosRestantes(usados: number, dias: number | null): number {
+  return Math.max(0, intentosPermitidos(dias) - usados);
+}

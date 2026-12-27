@@ -13,7 +13,7 @@ import {
 import { DataService } from '../../services/data.service';
 import { EstudioService } from '../../services/estudio.service';
 import { DIFICULTADES, Documento, FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
-import { diasHasta, fmtNota, formatoFecha, mensajeNota, textoDias } from '../../common/utils';
+import { diasHasta, fmtNota, formatoFecha, intentosRestantes, mensajeNota, textoDias } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
 import { AvisoEsperaComponent } from '../../components/aviso-espera/aviso-espera.component';
@@ -115,6 +115,12 @@ export class DetalleExamenPage {
   });
   textoDias = computed(() => textoDias(this.dias()));
 
+  /** Veces que todavía puedes usar la IA para crear el estudio de este examen. */
+  intentos = computed(() => {
+    const e = this.examen();
+    return e ? intentosRestantes(e.intentosIA ?? 0, this.dias()) : 0;
+  });
+
   progreso = computed(() => {
     const e = this.examen();
     return e ? this.data.progreso(e) : 0;
@@ -204,6 +210,12 @@ export class DetalleExamenPage {
     const e = this.examen();
     // Con la nota pensada confirmada, el Pomodoro de este examen queda cerrado.
     if (!e || this.preparando() || !this.editable()) return;
+    if (this.intentos() <= 0) {
+      this.errorEstudio.set(
+        'Ya no te quedan intentos de IA para este examen. Usa «Ir a Pomodoro» con lo que tienes guardado.',
+      );
+      return;
+    }
     this.errorEstudio.set('');
     this.preparando.set(true);
     try {
