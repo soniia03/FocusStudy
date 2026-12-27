@@ -72,16 +72,21 @@
     </div>
 
     <div class="lista-enlaces">
-      <a routerLink="/asignaturas"
-      ><ion-icon name="school-outline"></ion-icon> Mis asignaturas ({{ data.asignaturas().length }})</a
-      >
+      <a routerLink="/home"><ion-icon name="home-outline"></ion-icon> Inicio</a>
       <a routerLink="/lista-examenes/Todos"
       ><ion-icon name="document-text-outline"></ion-icon> Mis exámenes ({{ data.contar('Todos') }})</a
       >
+      <a routerLink="/nuevo-examen"><ion-icon name="add-circle-outline"></ion-icon> Nuevo examen</a>
+      <a routerLink="/asignaturas"
+      ><ion-icon name="school-outline"></ion-icon> Mis asignaturas ({{ data.asignaturas().length }})</a
+      >
       <a routerLink="/horario"><ion-icon name="time-outline"></ion-icon> Mi horario</a>
+      <a routerLink="/notificaciones"><ion-icon name="notifications-outline"></ion-icon> Notificaciones</a>
       <a routerLink="/pomodoro"><ion-icon name="timer-outline"></ion-icon> Pomodoro</a>
       <a routerLink="/plan"><ion-icon name="calendar-outline"></ion-icon> Plan de estudio</a>
-      <a routerLink="/nuevo-examen"><ion-icon name="add-circle-outline"></ion-icon> Nuevo examen</a>
+      <a routerLink="/estadisticas"><ion-icon name="stats-chart-outline"></ion-icon> Estadísticas y racha</a>
+      <a routerLink="/repaso"><ion-icon name="book-outline"></ion-icon> Repaso de fallos</a>
+      <a routerLink="/importar"><ion-icon name="add-circle-outline"></ion-icon> Añadir ficha compartida</a>
     </div>
 
     <ion-button expand="block" fill="outline" color="danger" (click)="cerrarSesion()">

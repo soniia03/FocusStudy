@@ -434,3 +434,24 @@ html.tema-oscuro .aviso-error,
 html.tema-oscuro .aviso.urgente,
 html.tema-oscuro .aviso-bloqueo { filter: brightness(0.78) saturate(0.9); }
 .opciones-tema button b { font-size: 1.4rem; }
+
+/* Botones de repaso, simulacro, compartir y racha */
+.opcion-repaso {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #111c3d;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.opcion-repaso:disabled { cursor: default; }
+.opcion-repaso.marcada { border: 2px solid #2563eb; background: #dbeafe; }
+.opcion-repaso.bien { background: #dcfce7; border-color: #16a34a; }
+.opcion-repaso.mal { background: #fee2e2; border-color: #dc2626; }

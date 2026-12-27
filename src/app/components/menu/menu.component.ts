@@ -59,6 +59,9 @@ export class MenuComponent {
     { texto: 'Notificaciones', ruta: '/notificaciones', icono: 'notifications-outline' },
     { texto: 'Pomodoro', ruta: '/pomodoro', icono: 'timer-outline' },
     { texto: 'Plan de estudio', ruta: '/plan', icono: 'calendar-outline' },
+    { texto: 'Estadísticas y racha', ruta: '/estadisticas', icono: 'stats-chart-outline' },
+    { texto: 'Repaso de fallos', ruta: '/repaso', icono: 'book-outline' },
+    { texto: 'Añadir ficha compartida', ruta: '/importar', icono: 'add-circle-outline' },
     { texto: 'Mi usuario (foto y datos)', ruta: '/usuario', icono: 'person-outline' },
   ];
 

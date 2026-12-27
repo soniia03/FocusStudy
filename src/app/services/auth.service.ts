@@ -47,17 +47,17 @@ export class AuthService {
             foto: '',
           });
           this.unsubPerfil = onSnapshot(
-            doc(db, 'users', user.uid),
-            (s) => {
-              const d = s.data();
-              this.perfil.set({
-                uid: user.uid,
-                nombre: d?.['nombre'] || user.displayName || user.email?.split('@')[0] || 'Usuario',
-                email: d?.['email'] ?? user.email ?? '',
-                foto: d?.['foto'] ?? '',
-              });
-            },
-            (e) => console.error('perfil', e),
+              doc(db, 'users', user.uid),
+              (s) => {
+                const d = s.data();
+                this.perfil.set({
+                  uid: user.uid,
+                  nombre: d?.['nombre'] || user.displayName || user.email?.split('@')[0] || 'Usuario',
+                  email: d?.['email'] ?? user.email ?? '',
+                  foto: d?.['foto'] ?? '',
+                });
+              },
+              (e) => console.error('perfil', e),
           );
         } else {
           this.perfil.set(null);
@@ -125,7 +125,7 @@ export class AuthService {
           handler: (datos: { clave: string }) => {
             if (datos.clave.length < 6) return false;
             void linkWithCredential(user, EmailAuthProvider.credential(user.email!, datos.clave)).catch((e) =>
-              console.error('contraseña', e),
+                console.error('contraseña', e),
             );
             return true;
           },
@@ -150,9 +150,9 @@ export class AuthService {
     if (!u) throw new Error('Sin sesión');
     const p = this.perfil();
     await setDoc(
-      doc(db, 'users', u.uid),
-      { foto: dataUrl, nombre: p?.nombre ?? u.displayName ?? '', email: p?.email ?? u.email ?? '' },
-      { merge: true },
+        doc(db, 'users', u.uid),
+        { foto: dataUrl, nombre: p?.nombre ?? u.displayName ?? '', email: p?.email ?? u.email ?? '' },
+        { merge: true },
     );
   }
 

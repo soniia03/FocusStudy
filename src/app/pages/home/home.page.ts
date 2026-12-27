@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { AuthService } from '../../services/auth.service';
+import { RegistroService } from '../../services/registro.service';
 import { DataService } from '../../services/data.service';
 import { Examen } from '../../common/models/focusstudy.model';
 import { fmtNota, formatoFecha } from '../../common/utils';
@@ -41,6 +42,7 @@ const MESES = [
 export class HomePage {
   protected auth = inject(AuthService);
   protected data = inject(DataService);
+  protected registro = inject(RegistroService);
 
   anio = signal(new Date().getFullYear());
   mes = signal(new Date().getMonth());

@@ -25,6 +25,11 @@
       </div>
     }
 
+    <a class="opcion-repaso" routerLink="/estadisticas">
+      🔥 Racha: {{ registro.racha().actual }} {{ registro.racha().actual === 1 ? 'día' : 'días' }}
+      @if (!registro.racha().hoyHecho) { · ¡estudia hoy para sumar! }
+    </a>
+
     <app-hoy-toca />
 
     <div class="cal-cabecera">

@@ -64,6 +64,15 @@
         <p class="nota-pie">Examen: <strong>{{ ex.nombre }}</strong> · {{ data.nombreAsignatura(ex.asignaturaId) }}</p>
       } @else {
         <p class="nota-pie">Pomodoro libre</p>
+        <div class="campo-simple">
+          <label for="p-asig">Asignatura (para tus estadísticas)</label>
+          <select id="p-asig" name="asignatura" [(ngModel)]="asignaturaLibre">
+            <option value="">Ninguna</option>
+            @for (a of data.asignaturas(); track a.id) {
+              <option [value]="a.id">{{ a.nombre }}</option>
+            }
+          </select>
+        </div>
       }
         <div class="campo-simple">
           <label for="p-tarea">¿Qué tarea vas a hacer?</label>

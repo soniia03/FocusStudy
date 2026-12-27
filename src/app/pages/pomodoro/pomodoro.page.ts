@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
 import { IaService } from '../../services/ia.service';
+import { RegistroService } from '../../services/registro.service';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
 
@@ -19,6 +20,7 @@ type Mood = 'concentrado' | 'enfadado' | 'contento' | 'esperando' | 'descanso';
 export class PomodoroPage implements OnDestroy {
   protected data = inject(DataService);
   private ia = inject(IaService);
+  private registro = inject(RegistroService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -27,6 +29,10 @@ export class PomodoroPage implements OnDestroy {
   descansoMin = this.leer('fs-pomo-descanso', 5);
   tarea = '';
   examenId = '';
+  /** Asignatura del Pomodoro libre, para las estadísticas. */
+  asignaturaLibre = '';
+  /** Minutos todavía sin apuntar del Pomodoro en marcha. */
+  private enCurso: { asignaturaId: string; examenId: string } | null = null;
   /** 'elegir': pantalla inicial · 'libre': sin examen · 'examen': con las fichas de un examen. */
   modo = signal<'elegir' | 'libre' | 'examen'>('elegir');
 
@@ -57,6 +63,7 @@ export class PomodoroPage implements OnDestroy {
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.onVisible);
+    this.apuntarTiempo();
     this.parar();
   }
 
@@ -128,12 +135,24 @@ export class PomodoroPage implements OnDestroy {
     this.guardarAjustes();
     this.distracciones.set(0);
     this.mitadDicha = false;
+    this.apuntarTiempo();
     this.arrancar(Math.max(1, Number(this.trabajoMin)) * 60, 'trabajando');
+    const ex = this.examenActual();
+    this.enCurso = { asignaturaId: ex?.asignaturaId ?? this.asignaturaLibre, examenId: ex?.id ?? '' };
     this.mood.set('concentrado');
     this.mensaje.set(`Vamos con ${this.nombreTarea()}. ¡Yo te vigilo!`);
   }
 
+  /** Apunta lo trabajado (entero o hasta donde se haya llegado) una sola vez. */
+  private apuntarTiempo() {
+    if (!this.enCurso) return;
+    const hechos = this.total() - Math.max(0, (this.fin - Date.now()) / 1000);
+    this.registro.apuntar(hechos / 60, this.enCurso.asignaturaId, this.enCurso.examenId);
+    this.enCurso = null;
+  }
+
   terminarAntes() {
+    this.apuntarTiempo();
     this.parar();
     this.fase.set('inicio');
     this.mood.set('contento');
@@ -150,25 +169,25 @@ export class PomodoroPage implements OnDestroy {
     }
     this.fase.set('respuesta');
     const respaldo =
-        r === 'si'
-            ? `¡Genial! Has terminado ${this.nombreTarea()} a tiempo. Te mereces un descanso de ${this.descansoMin} min.`
-            : r === 'casi'
-                ? 'Casi lo tienes. Haz un descanso corto y luego otro Pomodoro para rematar.'
-                : 'No pasa nada, a veces cuesta. Descansa un poco y lo dividimos en un paso más pequeño.';
+      r === 'si'
+        ? `¡Genial! Has terminado ${this.nombreTarea()} a tiempo. Te mereces un descanso de ${this.descansoMin} min.`
+        : r === 'casi'
+          ? 'Casi lo tienes. Haz un descanso corto y luego otro Pomodoro para rematar.'
+          : 'No pasa nada, a veces cuesta. Descansa un poco y lo dividimos en un paso más pequeño.';
     this.mood.set(r === 'si' ? 'contento' : r === 'casi' ? 'concentrado' : 'esperando');
     this.mensaje.set(respaldo); // se muestra al momento; la IA lo mejora si responde
 
     const e = this.data.examenes().find((x) => x.id === this.examenId);
     const contexto = e
-        ? `Examen: ${e.nombre}, fecha ${e.fecha}, dura ${e.duracionMin ?? '?'} min, quiere estudiar ${e.minutosDia ?? '?'} min al día.`
-        : 'Sin examen concreto.';
+      ? `Examen: ${e.nombre}, fecha ${e.fecha}, dura ${e.duracionMin ?? '?'} min, quiere estudiar ${e.minutosDia ?? '?'} min al día.`
+      : 'Sin examen concreto.';
     const texto = await this.ia.texto(
-        `Eres Foco, una mascota de estudio amable. Responde en español, máximo 2 frases, con ánimo y sin regañar.
+      `Eres Foco, una mascota de estudio amable. Responde en español, máximo 2 frases, con ánimo y sin regañar.
 Tarea: ${this.nombreTarea()}. ${contexto}
 Pomodoro de ${this.trabajoMin} min, distracciones: ${this.distracciones()}.
 La persona dice que terminó la tarea: ${r === 'si' ? 'sí' : r === 'casi' ? 'casi' : 'no'}.
 Motívala y sugiere si hacer el descanso de ${this.descansoMin} min.`,
-        respaldo,
+      respaldo,
     );
     this.mensaje.set(texto);
   }
@@ -215,6 +234,7 @@ Motívala y sugiere si hacer el descanso de ${this.descansoMin} min.`,
     if (resto <= 0) {
       this.parar();
       if (this.fase() === 'trabajando') {
+        this.apuntarTiempo();
         this.fase.set('pregunta');
         this.mood.set('esperando');
         this.mensaje.set(`¡Tiempo! ¿Te ha dado tiempo a hacer ${this.nombreTarea()}?`);

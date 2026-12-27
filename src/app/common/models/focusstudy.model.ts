@@ -61,6 +61,8 @@ export interface Ficha {
   correcta: number;
   respuesta: string;
   fallada?: boolean;
+  /** Repaso de fallos: en qué paso va y qué día toca volver a preguntarla. */
+  repaso?: { nivel: number; proxima: string };
 }
 
 export interface Examen {
@@ -136,5 +138,15 @@ export interface Apunte {
   texto: string;
   fecha: string; // yyyy-mm-dd
   hecho: boolean;
+  creado: number;
+}
+
+/** Un rato estudiado (Pomodoro o simulacro). De aquí salen las estadísticas y la racha. */
+export interface RegistroEstudio {
+  id: string;
+  fecha: string; // yyyy-mm-dd
+  asignaturaId: string; // '' = Pomodoro libre sin asignatura
+  examenId: string;
+  minutos: number;
   creado: number;
 }

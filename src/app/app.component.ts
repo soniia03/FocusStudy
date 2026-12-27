@@ -5,6 +5,7 @@ import { registrarIconos } from './common/icons';
 import { AuthService } from './services/auth.service';
 import { DataService } from './services/data.service';
 import { TemaService } from './services/tema.service';
+import { AvisosMovilService } from './services/avisos-movil.service';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,9 @@ export class AppComponent {
   private data = inject(DataService);
   // Se inyecta aquí para aplicar el tema (claro / modo descanso) nada más abrir la app.
   private tema = inject(TemaService);
+
+  // Programa las notificaciones del móvil en cuanto hay exámenes.
+  private avisos = inject(AvisosMovilService);
 
   constructor() {
     registrarIconos();

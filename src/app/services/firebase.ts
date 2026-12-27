@@ -1,15 +1,27 @@
 import { initializeApp } from 'firebase/app';
-import { browserSessionPersistence, initializeAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { browserSessionPersistence, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
+import { Capacitor } from '@capacitor/core';
+import {
+  initializeFirestore,
+  memoryLocalCache,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend, ThinkingLevel } from 'firebase/ai';
 import { environment } from '../../environments/environment';
 
 export const firebaseApp = initializeApp(environment.firebaseConfig);
-// Persistencia por sesión: al abrir la app en una pestaña nueva siempre pide iniciar sesión.
-export const auth = initializeAuth(firebaseApp, { persistence: browserSessionPersistence });
-export const db = getFirestore(firebaseApp);
+// En la app instalada (móvil o PWA) la sesión y los datos se guardan para poder consultarlos sin internet.
+// En una pestaña normal se sigue pidiendo iniciar sesión y no se deja nada guardado (ordenadores compartidos).
+const instalada = Capacitor.isNativePlatform() || !!window.matchMedia?.('(display-mode: standalone)').matches;
+export const auth = initializeAuth(firebaseApp, {
+  persistence: instalada ? indexedDBLocalPersistence : browserSessionPersistence,
+});
+export const db = initializeFirestore(firebaseApp, {
+  localCache: instalada ? persistentLocalCache({ tabManager: persistentMultipleTabManager() }) : memoryLocalCache(),
+});
 export const storage = getStorage(firebaseApp);
 
 // App Check: obligatorio para usar la IA. Pon tu clave en environment.recaptchaKey.

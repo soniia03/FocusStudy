@@ -12,6 +12,8 @@ import {
 } from '@ionic/angular/standalone';
 import { DataService } from '../../services/data.service';
 import { EstudioService } from '../../services/estudio.service';
+import { CalendarioService } from '../../services/calendario.service';
+import { CompartirService } from '../../services/compartir.service';
 import { DIFICULTADES, Documento, FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
 import { diasHasta, fmtNota, formatoFecha, intentosRestantes, mensajeNota, textoDias } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
@@ -43,6 +45,8 @@ export class DetalleExamenPage {
   private alerta = inject(AlertController);
   private toast = inject(ToastController);
   private estudio = inject(EstudioService);
+  private calendario = inject(CalendarioService);
+  private compartirSrv = inject(CompartirService);
 
   private params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   private query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
@@ -313,6 +317,49 @@ export class DetalleExamenPage {
       ],
     });
     await a.present();
+  }
+
+  // ---------- Calendario y compartir ----------
+  async exportarCalendario() {
+    const e = this.examen();
+    if (!e) return;
+    try {
+      await this.calendario.exportar([e]);
+    } catch (err) {
+      console.error(err);
+      await this.aviso('No se pudo crear el archivo del calendario');
+    }
+  }
+
+  async compartir() {
+    const e = this.examen();
+    if (!e) return;
+    try {
+      const codigo = await this.compartirSrv.publicar(e);
+      // En la app del móvil el origen es «localhost»: allí solo sirve el código.
+      const web = location.hostname !== 'localhost';
+      const texto = web ? `${location.origin}/importar/${codigo}` : codigo;
+      const a = await this.alerta.create({
+        header: 'Ficha compartida',
+        message: `Código: ${codigo}. Se comparte una copia del checklist, la guía y las fichas; no tus notas ni documentos.`,
+        buttons: [
+          { text: 'Cerrar', role: 'cancel' },
+          {
+            text: web ? 'Copiar enlace' : 'Copiar código',
+            handler: () => {
+              void navigator.clipboard
+                  .writeText(texto)
+                  .then(() => this.aviso('Copiado ✓'))
+                  .catch(() => this.aviso(`No se pudo copiar. Código: ${codigo}`));
+            },
+          },
+        ],
+      });
+      await a.present();
+    } catch (err) {
+      console.error(err);
+      await this.aviso(err instanceof Error ? err.message : 'No se pudo compartir');
+    }
   }
 
   // ---------- Utilidades ----------

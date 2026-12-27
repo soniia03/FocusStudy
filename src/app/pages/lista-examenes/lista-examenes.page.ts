@@ -2,6 +2,7 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonProgressBar } from '@ionic/angular/standalone';
+import { CalendarioService } from '../../services/calendario.service';
 import { DataService } from '../../services/data.service';
 import { ESTADOS, FILTROS, Filtro } from '../../common/models/focusstudy.model';
 import { diasHasta, formatoFecha, textoDias } from '../../common/utils';
@@ -15,6 +16,14 @@ import { AppHeaderComponent } from '../../components/app-header/app-header.compo
 })
 export class ListaExamenesPage {
   protected data = inject(DataService);
+  private calendario = inject(CalendarioService);
+
+  /** Exporta todos los exámenes sin finalizar. */
+  exportar() {
+    this.calendario
+      .exportar(this.data.examenes().filter((e) => e.estado !== 'Finalizado'))
+      .catch((e) => console.error(e));
+  }
   private route = inject(ActivatedRoute);
 
   filtros = FILTROS;

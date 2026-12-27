@@ -98,6 +98,12 @@
         <p class="ayuda">Aquí tienes todo lo que ya has guardado para repetirlo con el temporizador.</p>
       }
 
+      @if (editable() && examen()!.fichas?.length) {
+        <ion-button expand="block" fill="outline" [routerLink]="['/simulacro', examen()!.id]">SIMULACRO DE EXAMEN</ion-button>
+      }
+      <ion-button expand="block" fill="outline" (click)="exportarCalendario()">AÑADIR AL CALENDARIO (.ics)</ion-button>
+      <ion-button expand="block" fill="outline" (click)="compartir()">COMPARTIR CON UN COMPAÑERO</ion-button>
+
       <!-- Nota que piensas sacar -->
       <section class="seccion">
         <h3>Nota que piensas sacar</h3>

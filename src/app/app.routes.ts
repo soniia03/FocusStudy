@@ -79,6 +79,32 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/usuario/usuario.page').then((m) => m.UsuarioPage),
   },
 
+  {
+    path: 'estadisticas',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/estadisticas/estadisticas.page').then((m) => m.EstadisticasPage),
+  },
+  {
+    path: 'repaso',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/repaso/repaso.page').then((m) => m.RepasoPage),
+  },
+  {
+    path: 'simulacro/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/simulacro/simulacro.page').then((m) => m.SimulacroPage),
+  },
+  {
+    path: 'importar',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/importar/importar.page').then((m) => m.ImportarPage),
+  },
+  {
+    path: 'importar/:codigo',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/importar/importar.page').then((m) => m.ImportarPage),
+  },
+
   // Rutas antiguas -> nuevas
   { path: 'perfil', redirectTo: 'usuario', pathMatch: 'full' },
   { path: 'notas-asignatura', redirectTo: 'asignaturas', pathMatch: 'full' },

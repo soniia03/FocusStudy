@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Examen, Ficha } from '../../common/models/focusstudy.model';
+import { responderFicha } from '../../common/repaso';
 import { DataService } from '../../services/data.service';
 
 @Component({
@@ -64,7 +65,7 @@ import { DataService } from '../../services/data.service';
             <p style="white-space: pre-line">{{ t.explicacion }}</p>
             @if (modo() === 'ficha' && examen().estado === 'En preparación') {
               <a routerLink="/pomodoro" [queryParams]="{ examen: examen().id, tarea: t.titulo }"
-                >Estudiar con Pomodoro</a
+              >Estudiar con Pomodoro</a
               >
             }
           </details>
@@ -85,12 +86,12 @@ import { DataService } from '../../services/data.service';
         </p>
         @for (o of f.opciones; track $index) {
           <button
-            type="button"
-            class="opcion"
-            [class.bien]="elegida() !== null && $index === f.correcta"
-            [class.mal]="elegida() === $index && $index !== f.correcta"
-            [disabled]="elegida() !== null"
-            (click)="elegir($index)"
+              type="button"
+              class="opcion"
+              [class.bien]="elegida() !== null && $index === f.correcta"
+              [class.mal]="elegida() === $index && $index !== f.correcta"
+              [disabled]="elegida() !== null"
+              (click)="elegir($index)"
           >
             {{ o }}
           </button>
@@ -123,12 +124,12 @@ export class EstudioComponent {
   elegida = signal<number | null>(null);
   ficha = computed<Ficha | undefined>(() => this.examen().fichas?.[this.orden()[this.pos()]]);
   private clave = computed(
-    () =>
-      `${this.examen().id}|${
-        this.examen()
-          .fichas?.map((f) => f.pregunta)
-          .join('|') ?? ''
-      }`,
+      () =>
+          `${this.examen().id}|${
+              this.examen()
+                  .fichas?.map((f) => f.pregunta)
+                  .join('|') ?? ''
+          }`,
   );
 
   constructor() {
@@ -153,7 +154,7 @@ export class EstudioComponent {
 
   async marcar(fallada: boolean) {
     const i = this.orden()[this.pos()];
-    const fichas = this.examen().fichas!.map((f, k) => (k === i ? { ...f, fallada } : f));
+    const fichas = this.examen().fichas!.map((f, k) => (k === i ? responderFicha(f, fallada) : f));
     await this.data.actualizarExamen(this.examen().id, { fichas });
   }
 

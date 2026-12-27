@@ -48,6 +48,10 @@
       <p class="vacio">{{ busqueda() ? 'No hay resultados para tu búsqueda.' : 'No hay exámenes en este filtro.' }}</p>
     }
 
+    @if (data.contar('En preparación')) {
+      <button type="button" class="opcion-repaso" (click)="exportar()">Exportar al calendario (.ics)</button>
+    }
+
     <a class="btn-grande" routerLink="/nuevo-examen">
       <ion-icon name="add-circle-outline"></ion-icon> CREAR NUEVO EXAMEN
     </a>
