@@ -19,6 +19,19 @@ export class LoginPage {
   error = signal('');
   cargando = signal(false);
 
+  async google() {
+    this.error.set('');
+    this.cargando.set(true);
+    try {
+      await this.auth.entrarConGoogle();
+      await this.router.navigate(['/usuario'], { replaceUrl: true });
+    } catch (e) {
+      this.error.set(this.auth.mensajeError(e));
+    } finally {
+      this.cargando.set(false);
+    }
+  }
+
   async entrar() {
     if (!this.email.trim() || !this.password) {
       this.error.set('Escribe tu correo y tu contraseña.');

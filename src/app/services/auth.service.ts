@@ -1,14 +1,17 @@
 import { Injectable, signal } from '@angular/core';
 import {
+  GoogleAuthProvider,
   User,
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { Unsubscribe, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { Unsubscribe, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { Perfil } from '../common/models/focusstudy.model';
 
@@ -74,6 +77,24 @@ export class AuthService {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   }
 
+  /** Entra (o se registra la primera vez) con la cuenta de Google. */
+  async entrarConGoogle(): Promise<void> {
+    const proveedor = new GoogleAuthProvider();
+    // Siempre enseña la lista de cuentas para elegir (si no, entra con la última usada).
+    proveedor.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, proveedor, browserPopupRedirectResolver);
+    const ref = doc(db, 'users', cred.user.uid);
+    // Primera vez: se crea el perfil igual que en el registro normal.
+    if (!(await getDoc(ref)).exists()) {
+      await setDoc(ref, {
+        nombre: cred.user.displayName ?? cred.user.email?.split('@')[0] ?? 'Usuario',
+        email: (cred.user.email ?? '').toLowerCase(),
+        foto: '',
+        creado: Date.now(),
+      });
+    }
+  }
+
   async salir(): Promise<void> {
     await signOut(auth);
   }
@@ -112,12 +133,27 @@ export class AuthService {
         return 'La contraseña debe tener al menos 6 caracteres.';
       case 'auth/too-many-requests':
         return 'Demasiados intentos. Espera un momento.';
+      case 'auth/popup-closed-by-user':
+      case 'auth/cancelled-popup-request':
+        return '';
+      case 'auth/popup-blocked':
+        return 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y vuelve a probar.';
+      case 'auth/account-exists-with-different-credential':
+        return 'Ese correo ya está registrado con contraseña. Entra con tu correo y contraseña.';
+      case 'auth/unauthorized-domain':
+        return 'Este dominio no está autorizado. Añádelo en Firebase > Authentication > Configuración > Dominios autorizados (por ejemplo localhost).';
+      case 'auth/internal-error':
+      case 'auth/configuration-not-found':
+        return 'Google no está configurado en Firebase > Authentication > Método de acceso.';
+      case 'permission-denied':
+        return 'Has entrado con Google, pero Firestore ha rechazado guardar tu perfil. Revisa las reglas de Firestore.';
       case 'auth/network-request-failed':
         return 'Sin conexión con Firebase.';
       case 'auth/operation-not-allowed':
-        return 'Activa "Correo/contraseña" en Firebase > Authentication.';
+        return 'Activa este método de acceso en Firebase > Authentication.';
       default:
-        return 'Ha ocurrido un error. Inténtalo de nuevo.';
+        console.error('Error de acceso:', e);
+        return `Ha ocurrido un error${code ? ` (${code})` : ''}. Inténtalo de nuevo.`;
     }
   }
 }

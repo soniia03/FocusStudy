@@ -3,7 +3,12 @@
 <ion-content class="fondo-app">
   <div class="contenedor">
     <div class="perfil-cab">
-      <button type="button" class="avatar-btn" (click)="opcionesFoto(camara, galeria)" aria-label="Cambiar foto de perfil">
+      <button
+        type="button"
+        class="avatar-btn"
+        (click)="opcionesFoto(camara, galeria)"
+        aria-label="Cambiar foto de perfil"
+      >
         <app-avatar [tam]="120" />
         <span class="avatar-camara"><ion-icon name="camera-outline"></ion-icon></span>
       </button>
@@ -39,6 +44,20 @@
       }
     </div>
 
+    <div class="seccion">
+      <h3>Apariencia</h3>
+      <div class="animos opciones-tema">
+        @for (o of opcionesTema; track o.id) {
+          <button type="button" [class.activo]="tema.preferencia() === o.id" (click)="tema.elegir(o.id)">
+            <b>{{ o.emoji }}</b>{{ o.texto }}
+          </button>
+        }
+      </div>
+      <p class="ayuda">
+        Automático: de 21:00 a 07:00 se activa el modo descanso (colores oscuros y cálidos que cansan menos la vista).
+      </p>
+    </div>
+
     <app-agenda />
 
     <div class="contadores">
@@ -54,8 +73,12 @@
     </div>
 
     <div class="lista-enlaces">
-      <a routerLink="/asignaturas"><ion-icon name="school-outline"></ion-icon> Mis asignaturas ({{ data.asignaturas().length }})</a>
-      <a routerLink="/lista-examenes/Todos"><ion-icon name="document-text-outline"></ion-icon> Mis exámenes ({{ data.contar('Todos') }})</a>
+      <a routerLink="/asignaturas"
+      ><ion-icon name="school-outline"></ion-icon> Mis asignaturas ({{ data.asignaturas().length }})</a
+      >
+      <a routerLink="/lista-examenes/Todos"
+      ><ion-icon name="document-text-outline"></ion-icon> Mis exámenes ({{ data.contar('Todos') }})</a
+      >
       <a routerLink="/horario"><ion-icon name="time-outline"></ion-icon> Mi horario</a>
       <a routerLink="/pomodoro"><ion-icon name="timer-outline"></ion-icon> Pomodoro</a>
       <a routerLink="/plan"><ion-icon name="calendar-outline"></ion-icon> Plan de estudio</a>

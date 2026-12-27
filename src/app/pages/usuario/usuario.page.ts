@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ActionSheetController, IonButton, IonContent, IonIcon, ToastController } from '@ionic/angular/standalone';
 import { AuthService } from '../../services/auth.service';
 import { DataService } from '../../services/data.service';
+import { Apariencia, TemaService } from '../../services/tema.service';
 import { Animo } from '../../common/models/focusstudy.model';
 import { redimensionarImagen } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
@@ -18,9 +19,16 @@ import { AgendaComponent } from '../../components/agenda/agenda.component';
 export class UsuarioPage {
   protected auth = inject(AuthService);
   protected data = inject(DataService);
+  protected tema = inject(TemaService);
   private router = inject(Router);
   private sheet = inject(ActionSheetController);
   private toast = inject(ToastController);
+
+  readonly opcionesTema: { id: Apariencia; emoji: string; texto: string }[] = [
+    { id: 'auto', emoji: '🌗', texto: 'Automático' },
+    { id: 'claro', emoji: '☀️', texto: 'Claro' },
+    { id: 'descanso', emoji: '🌙', texto: 'Descanso' },
+  ];
 
   readonly animos: { id: Animo; emoji: string; texto: string }[] = [
     { id: 'genial', emoji: '😄', texto: 'Genial' },

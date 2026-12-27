@@ -4,6 +4,7 @@ import { MenuComponent } from './components/menu/menu.component';
 import { registrarIconos } from './common/icons';
 import { AuthService } from './services/auth.service';
 import { DataService } from './services/data.service';
+import { TemaService } from './services/tema.service';
 
 @Component({
   selector: 'app-root',
@@ -15,7 +16,8 @@ export class AppComponent {
   protected auth = inject(AuthService);
   // Se inyecta aquí para que empiece a escuchar Firestore en cuanto hay sesión.
   private data = inject(DataService);
-  // Se inyecta aquí para aplicar el tema nada más abrir la app.
+  // Se inyecta aquí para aplicar el tema (claro / modo descanso) nada más abrir la app.
+  private tema = inject(TemaService);
 
   constructor() {
     registrarIconos();

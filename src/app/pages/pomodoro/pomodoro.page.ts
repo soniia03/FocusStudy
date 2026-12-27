@@ -27,6 +27,8 @@ export class PomodoroPage implements OnDestroy {
   descansoMin = this.leer('fs-pomo-descanso', 5);
   tarea = '';
   examenId = '';
+  /** 'elegir': pantalla inicial · 'libre': sin examen · 'examen': con las fichas de un examen. */
+  modo = signal<'elegir' | 'libre' | 'examen'>('elegir');
 
   fase = signal<Fase>('inicio');
   mood = signal<Mood>('contento');
@@ -45,6 +47,9 @@ export class PomodoroPage implements OnDestroy {
     const q = this.route.snapshot.queryParamMap;
     this.examenId = q.get('examen') ?? '';
     this.tarea = q.get('tarea') ?? '';
+    if (this.examenId) this.modo.set('examen');
+    else if (q.get('libre')) this.modo.set('libre');
+    else this.mensaje.set('¿Cómo quieres estudiar hoy? Pomodoro libre o con las fichas de un examen.');
     if (this.examenId && this.tarea)
       this.mensaje.set(`Vamos con ${this.tarea}. Lee la teoría, practica con las fichas y dale a empezar.`);
     document.addEventListener('visibilitychange', this.onVisible);
@@ -60,6 +65,35 @@ export class PomodoroPage implements OnDestroy {
   }
 
   examenesActivos = computed(() => this.data.examenes().filter((e) => e.estado === 'En preparación'));
+
+  /** Exámenes en preparación que ya tienen fichas creadas. */
+  examenesConFichas = computed(() => this.examenesActivos().filter((e) => (e.fichas?.length ?? 0) > 0));
+
+  elegirLibre() {
+    this.examenId = '';
+    this.tarea = '';
+    this.modo.set('libre');
+    this.mood.set('contento');
+    this.mensaje.set('Pomodoro libre: dime qué vas a hacer y empezamos cuando quieras.');
+  }
+
+  elegirExamen(id: string) {
+    const e = this.data.examenes().find((x) => x.id === id);
+    if (!e) return;
+    this.examenId = id;
+    this.tarea = e.guia?.[0]?.titulo ?? '';
+    this.modo.set('examen');
+    this.mood.set('contento');
+    this.mensaje.set(`Vamos con ${e.nombre}. Lee la teoría, practica con las fichas y dale a empezar.`);
+  }
+
+  cambiarModo() {
+    this.examenId = '';
+    this.tarea = '';
+    this.modo.set('elegir');
+    this.mood.set('contento');
+    this.mensaje.set('¿Cómo quieres estudiar hoy? Pomodoro libre o con las fichas de un examen.');
+  }
 
   /** Con la nota pensada confirmada, ese examen ya no se puede estudiar. */
   bloqueado(): boolean {
@@ -116,25 +150,25 @@ export class PomodoroPage implements OnDestroy {
     }
     this.fase.set('respuesta');
     const respaldo =
-      r === 'si'
-        ? `¡Genial! Has terminado ${this.nombreTarea()} a tiempo. Te mereces un descanso de ${this.descansoMin} min.`
-        : r === 'casi'
-          ? 'Casi lo tienes. Haz un descanso corto y luego otro Pomodoro para rematar.'
-          : 'No pasa nada, a veces cuesta. Descansa un poco y lo dividimos en un paso más pequeño.';
+        r === 'si'
+            ? `¡Genial! Has terminado ${this.nombreTarea()} a tiempo. Te mereces un descanso de ${this.descansoMin} min.`
+            : r === 'casi'
+                ? 'Casi lo tienes. Haz un descanso corto y luego otro Pomodoro para rematar.'
+                : 'No pasa nada, a veces cuesta. Descansa un poco y lo dividimos en un paso más pequeño.';
     this.mood.set(r === 'si' ? 'contento' : r === 'casi' ? 'concentrado' : 'esperando');
     this.mensaje.set(respaldo); // se muestra al momento; la IA lo mejora si responde
 
     const e = this.data.examenes().find((x) => x.id === this.examenId);
     const contexto = e
-      ? `Examen: ${e.nombre}, fecha ${e.fecha}, dura ${e.duracionMin ?? '?'} min, quiere estudiar ${e.minutosDia ?? '?'} min al día.`
-      : 'Sin examen concreto.';
+        ? `Examen: ${e.nombre}, fecha ${e.fecha}, dura ${e.duracionMin ?? '?'} min, quiere estudiar ${e.minutosDia ?? '?'} min al día.`
+        : 'Sin examen concreto.';
     const texto = await this.ia.texto(
-      `Eres Foco, una mascota de estudio amable. Responde en español, máximo 2 frases, con ánimo y sin regañar.
+        `Eres Foco, una mascota de estudio amable. Responde en español, máximo 2 frases, con ánimo y sin regañar.
 Tarea: ${this.nombreTarea()}. ${contexto}
 Pomodoro de ${this.trabajoMin} min, distracciones: ${this.distracciones()}.
 La persona dice que terminó la tarea: ${r === 'si' ? 'sí' : r === 'casi' ? 'casi' : 'no'}.
 Motívala y sugiere si hacer el descanso de ${this.descansoMin} min.`,
-      respaldo,
+        respaldo,
     );
     this.mensaje.set(texto);
   }
