@@ -34,7 +34,7 @@
               },
               "src/manifest.webmanifest"
             ],
-            "styles": ["src/global.scss", "src/theme/variables.scss"],
+            "styles": ["@fontsource-variable/outfit/index.css", "@fontsource-variable/figtree/index.css", "src/global.scss", "src/theme/variables.scss"],
             "scripts": [],
             "allowedCommonJsDependencies": ["mammoth/mammoth.browser"],
             "browser": "src/main.ts"

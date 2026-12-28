@@ -14,7 +14,7 @@
       type="search"
       placeholder="Buscar examen, asignatura, tarea o documento"
       aria-label="Buscar"
-      style="width: 100%; box-sizing: border-box; padding: 10px 14px; margin-top: 10px; border-radius: 12px; border: 1px solid #cbd5e1; background: var(--fs-tarjeta, #fff); color: var(--fs-texto, #0f1b3d)"
+      style="width: 100%; box-sizing: border-box; padding: 10px 14px; margin-top: 10px; border-radius: 12px; border: 1px solid var(--fs-borde-fuerte); background: var(--fs-tarjeta); color: var(--fs-texto)"
       [value]="busqueda()"
       (input)="busqueda.set($any($event.target).value)"
     />
@@ -26,8 +26,13 @@
         <a class="tarjeta-examen" [routerLink]="['/detalle-examen', e.id]" [queryParams]="{ filtro: filtro() }">
           <span class="franja" [style.background]="data.color(e.asignaturaId)"></span>
           <div class="tarjeta-cuerpo">
-            <p class="t-asig">{{ data.nombreAsignatura(e.asignaturaId) }} · {{ e.evaluacion }}</p>
-            <h3>{{ e.nombre }}</h3>
+            <div class="cabeza-tarjeta">
+              <div>
+                <p class="t-asig">{{ data.nombreAsignatura(e.asignaturaId) }} · {{ e.evaluacion }}</p>
+                <h3>{{ e.nombre }}</h3>
+              </div>
+              <app-anillo [valor]="data.progreso(e)" role="img" [attr.aria-label]="'Preparación: ' + data.progreso(e) + ' %'">{{ data.progreso(e) }}%</app-anillo>
+            </div>
             <div class="fila-meta">
               <span class="estado" [attr.data-estado]="e.estado">{{ e.estado }}</span>
               <span class="fecha">{{ fecha(e.fecha) }}</span>
@@ -35,10 +40,6 @@
             @if (e.estado !== 'Finalizado') {
               <p class="dias" [class.urgente]="urgente(e.fecha, e.estado)">{{ dias(e.fecha) }}</p>
             }
-            <div class="progreso-txt">
-              <span>Progreso de preparación</span><span>{{ data.progreso(e) }}%</span>
-            </div>
-            <ion-progress-bar [value]="data.progreso(e) / 100"></ion-progress-bar>
           </div>
         </a>
       }

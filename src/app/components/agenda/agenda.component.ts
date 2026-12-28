@@ -32,8 +32,8 @@ import { DataService } from '../../services/data.service';
         padding: 10px 16px;
         border: 0;
         border-radius: 10px;
-        background: #111c3d;
-        color: #fff;
+        background: var(--fs-cta);
+        color: var(--fs-cta-texto);
         font-weight: 600;
         cursor: pointer;
       }
@@ -69,10 +69,10 @@ import { DataService } from '../../services/data.service';
       .pista {
         display: block;
         margin: 4px 0;
-        color: #0f766e;
+        color: var(--fs-primario);
       }
       .error {
-        color: #dc2626;
+        color: var(--fs-rojo);
       }
     `,
   ],

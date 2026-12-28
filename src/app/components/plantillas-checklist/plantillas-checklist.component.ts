@@ -33,11 +33,11 @@ const PLANTILLAS: Record<string, string[]> = {
         align-items: center;
         gap: 8px;
         margin: 14px 0;
-        color: var(--fs-texto, #0f1b3d);
+        color: var(--fs-texto);
       }
       button {
-        border: 1px solid var(--fs-borde, #cbd5e1);
-        background: var(--fs-tarjeta, #fff);
+        border: 1px solid var(--fs-borde);
+        background: var(--fs-tarjeta);
         color: inherit;
         border-radius: 999px;
         padding: 6px 12px;

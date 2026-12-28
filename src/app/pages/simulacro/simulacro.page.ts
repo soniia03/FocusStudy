@@ -33,7 +33,7 @@ interface Pregunta {
         font-size: 28px;
         font-weight: 700;
         padding: 8px;
-        background: var(--fs-tarjeta, #fff);
+        background: var(--fs-tarjeta);
         border-radius: 12px;
       }
       textarea {

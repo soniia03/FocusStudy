@@ -25,8 +25,8 @@ import { DataService } from '../../services/data.service';
   styles: [
     `
       .caja {
-        border: 1px solid var(--fs-borde, #e2e8f0);
-        background: var(--fs-tarjeta, #fff);
+        border: 1px solid var(--fs-borde);
+        background: var(--fs-tarjeta);
         border-radius: 12px;
         overflow: hidden;
       }
@@ -34,10 +34,10 @@ import { DataService } from '../../services/data.service';
         display: block;
         padding: 10px 14px;
         text-decoration: none;
-        color: var(--fs-texto, #0f1b3d);
+        color: var(--fs-texto);
       }
       a + a {
-        border-top: 1px solid var(--fs-borde, #e2e8f0);
+        border-top: 1px solid var(--fs-borde);
       }
       small {
         display: block;

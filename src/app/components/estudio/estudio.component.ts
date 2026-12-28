@@ -44,14 +44,14 @@ import { DataService } from '../../services/data.service';
         cursor: default;
       }
       .bien {
-        background: #dcfce7;
-        color: #111c3d;
-        border-color: #16a34a;
+        background: var(--fs-ok-suave);
+        color: var(--fs-texto);
+        border-color: var(--fs-verde);
       }
       .mal {
-        background: #fee2e2;
-        color: #111c3d;
-        border-color: #dc2626;
+        background: var(--fs-mal-suave);
+        color: var(--fs-texto);
+        border-color: var(--fs-rojo);
       }
       .solucion {
         white-space: pre-line;

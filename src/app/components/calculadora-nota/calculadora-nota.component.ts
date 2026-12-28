@@ -32,9 +32,9 @@ import { fmtNota } from '../../common/utils';
   styles: [
     `
       .caja {
-        border: 1px solid var(--fs-borde, #e2e8f0);
-        background: var(--fs-tarjeta, #fff);
-        color: var(--fs-texto, #0f1b3d);
+        border: 1px solid var(--fs-borde);
+        background: var(--fs-tarjeta);
+        color: var(--fs-texto);
         border-radius: 12px;
         padding: 14px;
         margin: 14px 0;
@@ -52,7 +52,7 @@ import { fmtNota } from '../../common/utils';
         font-weight: 700;
       }
       .aviso {
-        color: #b45309;
+        color: var(--fs-naranja);
       }
     `,
   ],

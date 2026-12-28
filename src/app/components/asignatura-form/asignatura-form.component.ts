@@ -59,7 +59,7 @@ import { ToastService } from '../../services/toast.service';
       .etiqueta {
         margin: 4px 0 0;
         font-size: 0.8rem;
-        color: #64748b;
+        color: var(--fs-gris);
       }
       .colores {
         display: flex;
@@ -74,7 +74,7 @@ import { ToastService } from '../../services/toast.service';
         cursor: pointer;
       }
       .color.elegido {
-        border-color: #0f1b3d;
+        border-color: var(--fs-texto);
         box-shadow: 0 0 0 2px #fff inset;
       }
       .acciones {

@@ -67,7 +67,11 @@ import { RegistroService } from '../../services/registro.service';
                 <span>Semana del {{ fecha(s.lunes) }}</span
                 ><span>{{ horas(s.minutos) }}</span>
               </div>
-              <div class="barra-h" style="background: #4a86b8" [style.width.%]="(100 * s.minutos) / maxSemana()"></div>
+              <div
+                class="barra-h"
+                style="background: var(--fs-primario)"
+                [style.width.%]="(100 * s.minutos) / maxSemana()"
+              ></div>
             </button>
           }
         </section>

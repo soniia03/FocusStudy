@@ -7,6 +7,7 @@ import { IonContent } from '@ionic/angular/standalone';
 
 import type { Examen } from '../../common/models/focusstudy.model';
 import { formatoReloj } from '../../common/utils';
+import { AnilloComponent } from '../../components/anillo/anillo.component';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
 import { DataService } from '../../services/data.service';
@@ -20,7 +21,7 @@ type Mood = 'concentrado' | 'enfadado' | 'contento' | 'esperando' | 'descanso';
   selector: 'app-pomodoro',
   templateUrl: './pomodoro.page.html',
   standalone: true,
-  imports: [FormsModule, IonContent, AppHeaderComponent, EstudioComponent],
+  imports: [FormsModule, IonContent, AnilloComponent, AppHeaderComponent, EstudioComponent],
 })
 export class PomodoroPage implements OnDestroy {
   protected data = inject(DataService);

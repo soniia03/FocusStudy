@@ -96,12 +96,12 @@ import { DataService } from '../../services/data.service';
         font-weight: 600;
       }
       .si {
-        background: #e4f3ea;
-        color: #2f7a52;
+        background: var(--fs-ok-suave);
+        color: var(--fs-verde);
       }
       .si.activo {
-        background: #2f7a52;
-        color: #fff;
+        background: var(--fs-verde);
+        color: var(--fs-sobre-color);
       }
       .no {
         background: var(--fs-borde);

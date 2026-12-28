@@ -2,11 +2,12 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AlertController, IonContent, IonIcon, IonProgressBar } from '@ionic/angular/standalone';
+import { AlertController, IonContent, IonIcon } from '@ionic/angular/standalone';
 
 import type { Documento, Tarea } from '../../common/models/focusstudy.model';
 import { DIFICULTADES, leerFiltro } from '../../common/models/focusstudy.model';
 import { diasHasta, fmtNota, formatoFecha, intentosRestantes, mensajeNota, textoDias } from '../../common/utils';
+import { AnilloComponent } from '../../components/anillo/anillo.component';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AvisoEsperaComponent } from '../../components/aviso-espera/aviso-espera.component';
 import { EstudioComponent } from '../../components/estudio/estudio.component';
@@ -27,7 +28,7 @@ import { ToastService } from '../../services/toast.service';
     RouterLink,
     IonContent,
     IonIcon,
-    IonProgressBar,
+    AnilloComponent,
     AppHeaderComponent,
     EstudioComponent,
     PlantillasChecklistComponent,

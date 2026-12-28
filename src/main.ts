@@ -7,11 +7,15 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalo
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { transicionPagina } from './app/common/animacion';
 
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    provideIonicAngular(),
+    provideIonicAngular({
+      navAnimation: transicionPagina,
+      animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     // Versión web: la app abre sin internet. La app nativa ya lleva sus archivos dentro.
     provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() && !Capacitor.isNativePlatform() }),

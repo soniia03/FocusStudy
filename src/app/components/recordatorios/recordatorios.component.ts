@@ -30,12 +30,12 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
       li {
         padding: 10px 0;
         border-top: 1px solid var(--fs-borde);
-        border-left: 4px solid #2563eb;
+        border-left: 4px solid var(--fs-primario);
         padding-left: 10px;
         margin-top: 8px;
       }
       li.atrasada {
-        border-left-color: #dc2626;
+        border-left-color: var(--fs-rojo);
       }
       .info strong {
         display: block;
@@ -45,7 +45,7 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
         color: var(--fs-gris);
       }
       li.atrasada .info small {
-        color: #dc2626;
+        color: var(--fs-rojo);
       }
       .acciones {
         display: flex;
@@ -64,9 +64,9 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
         cursor: pointer;
       }
       button.ok {
-        background: #16a34a;
-        border-color: #16a34a;
-        color: #fff;
+        background: var(--fs-verde);
+        border-color: var(--fs-verde);
+        color: var(--fs-sobre-color);
         font-weight: 600;
       }
       .otro {
@@ -90,7 +90,7 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
         font-size: 14px;
       }
       .error {
-        color: #dc2626;
+        color: var(--fs-rojo);
         font-size: 14px;
       }
     `,

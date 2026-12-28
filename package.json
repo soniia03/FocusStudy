@@ -35,6 +35,8 @@
     "@capacitor/local-notifications": "^9.0.0",
     "@capacitor/share": "^9.0.3",
     "@capacitor/status-bar": "9.0.2",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/outfit": "^6.0.0",
     "@ionic/angular": "^8.0.0",
     "firebase": "^13.4.0",
     "ionicons": "^8.1.0",

@@ -15,7 +15,7 @@ src/app
 3. Storage (solo para subir documentos): pega `storage.rules`. Si pide plan de pago, todo funciona menos subir documentos.
 
 ## Arrancar
-npm install   (o copia tu node_modules)
+npm install   (obligatorio tras bajar cambios: hay paquetes nuevos, las fuentes Outfit y Figtree)
 ionic serve
 Regístrate con un correo nuevo.
 

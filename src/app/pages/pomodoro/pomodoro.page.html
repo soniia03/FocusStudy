@@ -41,7 +41,9 @@
         <button type="button" (click)="irFicha(examenId)">Ir a la ficha del examen</button>
       </div>
     } @else {
-      <div class="burbuja">{{ mensaje() }}</div>
+      @for (m of [mensaje()]; track m) {
+        <div class="burbuja">{{ m }}</div>
+      }
 
       @switch (fase()) { @case ('inicio') { @if (modo() === 'elegir') {
         <div class="pomo-opciones">
@@ -103,8 +105,7 @@
         </div>
         <p class="nota-pie">Si sales de la app o cambias de pestaña mientras trabajas, Foco se enfada.</p>
       } } @case ('trabajando') {
-        <div class="reloj">{{ reloj() }}</div>
-        <div class="pomo-barra"><span [style.width.%]="progreso()"></span></div>
+        <app-anillo class="anillo-reloj" [valor]="progreso()" [visto]="false"><div class="reloj" role="timer">{{ reloj() }}</div></app-anillo>
         @if (distracciones() > 0) {
           <p class="nota-pie">Distracciones: {{ distracciones() }}</p>
         }
@@ -121,8 +122,7 @@
           <button type="button" (click)="otroPomodoro()">Seguir sin descanso</button>
         </div>
       } @case ('descanso') {
-        <div class="reloj">{{ reloj() }}</div>
-        <div class="pomo-barra"><span [style.width.%]="progreso()"></span></div>
+        <app-anillo class="anillo-reloj" [valor]="progreso()" [visto]="false"><div class="reloj" role="timer">{{ reloj() }}</div></app-anillo>
         <div class="pomo-acciones"><button type="button" (click)="otroPomodoro()">Saltar descanso</button></div>
       } @case ('fin') {
         <div class="pomo-acciones">

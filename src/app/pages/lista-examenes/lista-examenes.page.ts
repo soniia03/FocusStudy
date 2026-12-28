@@ -1,11 +1,12 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonContent, IonIcon, IonProgressBar } from '@ionic/angular/standalone';
+import { IonContent, IonIcon } from '@ionic/angular/standalone';
 
 import type { Filtro } from '../../common/models/focusstudy.model';
 import { FILTROS, leerFiltro } from '../../common/models/focusstudy.model';
 import { diasHasta, formatoFecha, textoDias } from '../../common/utils';
+import { AnilloComponent } from '../../components/anillo/anillo.component';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { CalendarioService } from '../../services/calendario.service';
 import { DataService } from '../../services/data.service';
@@ -14,7 +15,7 @@ import { DataService } from '../../services/data.service';
   selector: 'app-lista-examenes',
   templateUrl: './lista-examenes.page.html',
   standalone: true,
-  imports: [RouterLink, IonContent, IonIcon, IonProgressBar, AppHeaderComponent],
+  imports: [RouterLink, IonContent, IonIcon, AnilloComponent, AppHeaderComponent],
 })
 export class ListaExamenesPage {
   protected data = inject(DataService);

@@ -29,7 +29,7 @@ import { CompartirService } from '../../services/compartir.service';
           />
           <button type="button" class="opcion-repaso" [disabled]="ocupado()" (click)="buscar()">Buscar</button>
           @if (error()) {
-            <p role="alert" style="color: #dc2626">{{ error() }}</p>
+            <p role="alert" style="color: var(--fs-rojo)">{{ error() }}</p>
           }
         </section>
         @if (ficha(); as f) {
