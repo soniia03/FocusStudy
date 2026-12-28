@@ -2,13 +2,24 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonInput, IonInputPasswordToggle } from '@ionic/angular/standalone';
+
+import { BotonGoogleComponent } from '../../components/boton-google/boton-google.component';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-registro',
   templateUrl: './registro.page.html',
   standalone: true,
-  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonInput, IonInputPasswordToggle, IonButton],
+  imports: [
+    FormsModule,
+    RouterLink,
+    IonContent,
+    IonIcon,
+    IonInput,
+    IonInputPasswordToggle,
+    IonButton,
+    BotonGoogleComponent,
+  ],
 })
 export class RegistroPage {
   private auth = inject(AuthService);
@@ -25,12 +36,12 @@ export class RegistroPage {
   error = signal('');
   cargando = signal(false);
 
-  comprobarLectura(ev: Event) {
+  comprobarLectura(ev: Event): void {
     const caja = ev.target as HTMLElement;
     if (caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 5) this.leido.set(true);
   }
 
-  async google() {
+  async google(): Promise<void> {
     if (!this.acepto) {
       this.error.set('Marca "Acepto los términos y condiciones" para crear la cuenta.');
       return;
@@ -47,7 +58,7 @@ export class RegistroPage {
     }
   }
 
-  async registrar() {
+  async registrar(): Promise<void> {
     if (!this.nombre.trim() || !this.email.trim() || !this.password) {
       this.error.set('Rellena nombre, correo y contraseña.');
       return;

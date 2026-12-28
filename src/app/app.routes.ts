@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+
 import { authGuard, publicoGuard } from './guards/auth-guard';
 
 export const routes: Routes = [

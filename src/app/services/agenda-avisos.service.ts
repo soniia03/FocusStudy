@@ -1,91 +1,47 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { collection, doc, onSnapshot, updateDoc } from 'firebase/firestore';
-import { AuthService } from './auth.service';
-import { db } from './firebase';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
-export interface Apunte {
-  id: string;
-  texto: string;
-  fecha: string; // yyyy-mm-dd
-  hecho: boolean;
-}
+import type { Apunte } from '../common/models/focusstudy.model';
+import { fechaISO, porFecha, sumarDias } from '../common/utils';
 
-const iso = (d: Date): string =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+import { DataService } from './data.service';
 
 /** Recordatorios de la agenda (hoy y atrasados), compartidos por la campana y Notificaciones. */
 @Injectable({ providedIn: 'root' })
 export class AgendaAvisosService {
-  private auth = inject(AuthService);
+  private data = inject(DataService);
 
-  apuntes = signal<Apunte[]>([]);
   error = signal('');
-  hoy = signal(iso(new Date()));
-
-  manana = computed(() => {
-    const [y, m, d] = this.hoy().split('-').map(Number);
-    return iso(new Date(y, m - 1, d + 1));
-  });
+  hoy = signal(fechaISO());
+  manana = computed(() => sumarDias(this.hoy(), 1));
 
   /** Sin hacer y con fecha de hoy o anterior. */
   visibles = computed(() =>
-    this.apuntes()
+    this.data
+      .agenda()
       .filter((a) => !a.hecho && a.fecha && a.fecha <= this.hoy())
-      .sort((a, b) => a.fecha.localeCompare(b.fecha)),
+      .sort(porFecha),
   );
 
-  constructor() {
-    effect((onCleanup) => {
-      const u = this.auth.usuario();
-      if (!u) {
-        this.apuntes.set([]);
-        return;
-      }
-      const off = onSnapshot(
-        collection(db, 'users', u.uid, 'agenda'),
-        (s) =>
-          this.apuntes.set(
-            s.docs.map((d) => ({
-              id: d.id,
-              texto: d.data()['texto'] ?? '',
-              fecha: d.data()['fecha'] ?? '',
-              hecho: !!d.data()['hecho'],
-            })),
-          ),
-        (e) => console.error('recordatorios', e),
-      );
-      onCleanup(off);
-    });
-  }
-
   /** Por si la app lleva abierta desde ayer. */
-  actualizarHoy() {
-    this.hoy.set(iso(new Date()));
-  }
-
-  etiqueta(f: string): string {
-    const [y, m, d] = f.split('-').map(Number);
-    if (!y || !m || !d) return 'sin fecha';
-    return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  actualizarHoy(): void {
+    this.hoy.set(fechaISO());
   }
 
   /** Marca la tarea como hecha: en el calendario se queda, pero tachada. */
-  async hecha(a: Apunte) {
+  async hecha(a: Apunte): Promise<void> {
     await this.cambiar(a, { hecho: true });
   }
 
   /** "Recordar para otro día": cambia la fecha de la tarea (y así se mueve también en el calendario). */
-  async mover(a: Apunte, fecha: string) {
+  async mover(a: Apunte, fecha: string): Promise<void> {
     if (!fecha) return;
     await this.cambiar(a, { fecha });
   }
 
-  private async cambiar(a: Apunte, cambios: Partial<Apunte>) {
-    const u = this.auth.usuario();
-    if (!u) return;
+  private async cambiar(a: Apunte, cambios: Partial<Apunte>): Promise<void> {
     this.error.set('');
     try {
-      await updateDoc(doc(db, 'users', u.uid, 'agenda', a.id), { ...cambios });
+      await this.data.cambiarApunte(a, cambios);
     } catch (e) {
       console.error(e);
       this.error.set('No se pudo guardar el cambio.');

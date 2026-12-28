@@ -2,23 +2,20 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  AlertController,
-  IonContent,
-  IonIcon,
-  IonProgressBar,
-  ToastController,
-} from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
-import { EstudioService } from '../../services/estudio.service';
-import { CalendarioService } from '../../services/calendario.service';
-import { CompartirService } from '../../services/compartir.service';
-import { DIFICULTADES, Documento, FILTROS, Filtro, Tarea } from '../../common/models/focusstudy.model';
+import { AlertController, IonContent, IonIcon, IonProgressBar } from '@ionic/angular/standalone';
+
+import type { Documento, Tarea } from '../../common/models/focusstudy.model';
+import { DIFICULTADES, leerFiltro } from '../../common/models/focusstudy.model';
 import { diasHasta, fmtNota, formatoFecha, intentosRestantes, mensajeNota, textoDias } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { EstudioComponent } from '../../components/estudio/estudio.component';
 import { AvisoEsperaComponent } from '../../components/aviso-espera/aviso-espera.component';
+import { EstudioComponent } from '../../components/estudio/estudio.component';
 import { PlantillasChecklistComponent } from '../../components/plantillas-checklist/plantillas-checklist.component';
+import { CalendarioService } from '../../services/calendario.service';
+import { CompartirService } from '../../services/compartir.service';
+import { DataService } from '../../services/data.service';
+import { EstudioService } from '../../services/estudio.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-detalle-examen',
@@ -42,7 +39,7 @@ export class DetalleExamenPage {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private alerta = inject(AlertController);
-  private toast = inject(ToastController);
+  private toast = inject(ToastService);
   private estudio = inject(EstudioService);
   private calendario = inject(CalendarioService);
   private compartirSrv = inject(CompartirService);
@@ -55,12 +52,9 @@ export class DetalleExamenPage {
   tareaPomo = computed(() => this.query().get('tarea') ?? '');
 
   id = computed(() => this.params().get('id') ?? '');
-  filtro = computed<Filtro>(() => {
-    const f = this.query().get('filtro') ?? 'Todos';
-    return (FILTROS as string[]).includes(f) ? (f as Filtro) : 'Todos';
-  });
+  filtro = computed(() => leerFiltro(this.query().get('filtro')));
 
-  examen = computed(() => this.data.examenes().find((e) => e.id === this.id()));
+  examen = computed(() => this.data.examen(this.id()));
   asignatura = computed(() => {
     const e = this.examen();
     return e ? this.data.asignatura(e.asignaturaId) : undefined;
@@ -140,7 +134,7 @@ export class DetalleExamenPage {
   tareaHoy = computed(() => this.examen()?.tareas.find((t) => !t.hecha));
 
   // ---------- Navegación ----------
-  ir(delta: number) {
+  ir(delta: number): void {
     const i = this.indice() + delta;
     const otro = this.lista()[i];
     if (!otro) return;
@@ -148,14 +142,14 @@ export class DetalleExamenPage {
   }
 
   // ---------- Checklist ----------
-  async alternarTarea(t: Tarea) {
+  async alternarTarea(t: Tarea): Promise<void> {
     const e = this.examen();
     if (!e || !this.editable()) return;
     const tareas = e.tareas.map((x) => (x.id === t.id ? { ...x, hecha: !x.hecha } : x));
     await this.guardar({ tareas });
   }
 
-  async anadirTarea() {
+  async anadirTarea(): Promise<void> {
     const e = this.examen();
     const texto = this.nuevaTarea.trim();
     if (!e || !texto || !this.editable()) return;
@@ -163,28 +157,28 @@ export class DetalleExamenPage {
     await this.guardar({ tareas: [...e.tareas, { id: crypto.randomUUID(), texto, hecha: false }] });
   }
 
-  async borrarTarea(t: Tarea) {
+  async borrarTarea(t: Tarea): Promise<void> {
     const e = this.examen();
     if (!e || !this.editable()) return;
     await this.guardar({ tareas: e.tareas.filter((x) => x.id !== t.id) });
   }
 
   // ---------- Notas de texto ----------
-  async guardarNotas() {
+  async guardarNotas(): Promise<void> {
     const e = this.examen();
     if (!e || this.notasTxt() === e.notas) return;
     await this.guardar({ notas: this.notasTxt() });
   }
 
   // ---------- Documentos ----------
-  async subirDocumento(ev: Event) {
+  async subirDocumento(ev: Event): Promise<void> {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
     const e = this.examen();
     input.value = '';
     if (!file || !e || !this.editable()) return;
     if (file.size > 20 * 1024 * 1024) {
-      await this.aviso('El archivo pesa más de 20 MB');
+      await this.toast.mostrar('El archivo pesa más de 20 MB');
       return;
     }
     this.subiendo.set(true);
@@ -194,35 +188,37 @@ export class DetalleExamenPage {
     this.archivo.set(file);
     try {
       const doc = await this.data.subirDocumento(e.id, file);
-      await this.guardar({ documentos: [...e.documentos, doc] });
+      // La lista puede haber cambiado mientras se subía el archivo
+      const documentos = this.data.examen(e.id)?.documentos ?? e.documentos;
+      await this.data.actualizarExamen(e.id, { documentos: [...documentos, doc] });
       this.guardado.set(true);
-      await this.aviso('Guardado ✓');
+      await this.toast.mostrar('Guardado ✓');
     } catch (err) {
       console.error(err);
-      await this.aviso(
-          file.size > 5 * 1024 * 1024
-              ? 'Los archivos de más de 5 MB necesitan Firebase Storage, pero puedes estudiar con este archivo'
-              : 'No se pudo guardar el archivo (revisa tu conexión), pero puedes estudiar con él',
+      await this.toast.mostrar(
+        file.size > DataService.MAX_LOCAL
+          ? 'Los archivos de más de 5 MB necesitan Firebase Storage, pero puedes estudiar con este archivo'
+          : 'No se pudo guardar el archivo (revisa tu conexión), pero puedes estudiar con él',
       );
     } finally {
       this.subiendo.set(false);
     }
   }
 
-  cambiarDificultad(valor: string) {
+  cambiarDificultad(valor: string): void {
     this.dificultad.set(valor);
     const e = this.examen();
     if (e) void this.guardar({ dificultad: valor });
   }
 
   /** Prepara la guía y las fichas con todos los documentos del examen y abre el Pomodoro. */
-  async estudiar() {
+  async estudiar(): Promise<void> {
     const e = this.examen();
     // Con la nota pensada confirmada, el Pomodoro de este examen queda cerrado.
     if (!e || this.preparando() || !this.editable()) return;
     if (this.intentos() <= 0) {
       this.errorEstudio.set(
-          'Ya no te quedan intentos de IA para este examen. Usa «Ir a Pomodoro» con lo que tienes guardado.',
+        'Ya no te quedan intentos de IA para este examen. Usa «Ir a Pomodoro» con lo que tienes guardado.',
       );
       return;
     }
@@ -239,18 +235,18 @@ export class DetalleExamenPage {
     }
   }
 
-  async abrirDocumento(d: Documento, ev: Event) {
+  async abrirDocumento(d: Documento, ev: Event): Promise<void> {
     if (!d.local) return; // los de Storage se abren con su enlace
     ev.preventDefault();
     try {
       await this.data.abrirDocumento(d);
     } catch (err) {
       console.error(err);
-      await this.aviso('No se pudo abrir el documento');
+      await this.toast.mostrar('No se pudo abrir el documento');
     }
   }
 
-  async borrarDocumento(i: number) {
+  async borrarDocumento(i: number): Promise<void> {
     const e = this.examen();
     if (!e || !this.editable()) return;
     const d = e.documentos[i];
@@ -265,7 +261,7 @@ export class DetalleExamenPage {
 
   // ---------- Cambios de estado ----------
   /** En preparación -> En espera: se bloquea la ficha con la nota que piensas sacar. */
-  async confirmarPensada() {
+  async confirmarPensada(): Promise<void> {
     const e = this.examen();
     if (!e || !this.editable()) return;
     const a = await this.alerta.create({
@@ -278,8 +274,8 @@ export class DetalleExamenPage {
           text: 'Confirmar',
           cssClass: 'boton-confirmar',
           handler: async () => {
-            await this.guardar({ notaPensada: this.pensada(), estado: 'En espera' });
-            await this.aviso('Examen en espera de tu nota 🕒');
+            if (await this.guardar({ notaPensada: this.pensada(), estado: 'En espera' }))
+              await this.toast.mostrar('Examen en espera de tu nota 🕒');
           },
         },
       ],
@@ -288,21 +284,21 @@ export class DetalleExamenPage {
   }
 
   /** En espera -> Finalizado: se guarda la nota real. */
-  async registrarReal() {
+  async registrarReal(): Promise<void> {
     const e = this.examen();
     const n = this.notaRealTxt();
     if (!e || e.estado !== 'En espera') return;
     if (n === null || isNaN(Number(n)) || Number(n) < 0 || Number(n) > 10) {
-      await this.aviso('Escribe una nota entre 0 y 10');
+      await this.toast.mostrar('Escribe una nota entre 0 y 10');
       return;
     }
     const nota = Math.round(Number(n) * 100) / 100;
-    await this.guardar({ notaReal: nota, estado: 'Finalizado' });
+    if (!(await this.guardar({ notaReal: nota, estado: 'Finalizado' }))) return;
     this.mostrandoReal.set(false);
-    await this.aviso(`¡Has finalizado ${e.nombre}! Nota: ${fmtNota(nota)} 🎉`);
+    await this.toast.mostrar(`¡Has finalizado ${e.nombre}! Nota: ${fmtNota(nota)} 🎉`);
   }
 
-  async eliminar() {
+  async eliminar(): Promise<void> {
     const e = this.examen();
     if (!e) return;
     const a = await this.alerta.create({
@@ -324,18 +320,18 @@ export class DetalleExamenPage {
   }
 
   // ---------- Calendario y compartir ----------
-  async exportarCalendario() {
+  async exportarCalendario(): Promise<void> {
     const e = this.examen();
     if (!e) return;
     try {
       await this.calendario.exportar([e]);
     } catch (err) {
       console.error(err);
-      await this.aviso('No se pudo crear el archivo del calendario');
+      await this.toast.mostrar('No se pudo crear el archivo del calendario');
     }
   }
 
-  async compartir() {
+  async compartir(): Promise<void> {
     const e = this.examen();
     if (!e) return;
     try {
@@ -347,7 +343,8 @@ export class DetalleExamenPage {
         cssClass: 'alerta-nota',
         header: '¡Ficha compartida!',
         subHeader: codigo,
-        message: 'Pásale este código a tu compañero. Recibirá el checklist, la guía y las fichas, pero no tus notas ni documentos.',
+        message:
+          'Pásale este código a tu compañero. Recibirá el checklist, la guía y las fichas, pero no tus notas ni documentos.',
         buttons: [
           { text: 'Cerrar', role: 'cancel', cssClass: 'boton-cancelar' },
           {
@@ -355,9 +352,9 @@ export class DetalleExamenPage {
             cssClass: 'boton-confirmar',
             handler: () => {
               void navigator.clipboard
-                  .writeText(texto)
-                  .then(() => this.aviso('Copiado ✓'))
-                  .catch(() => this.aviso(`No se pudo copiar. Código: ${codigo}`));
+                .writeText(texto)
+                .then(() => this.toast.mostrar('Copiado ✓'))
+                .catch(() => this.toast.mostrar(`No se pudo copiar. Código: ${codigo}`));
             },
           },
         ],
@@ -365,24 +362,22 @@ export class DetalleExamenPage {
       await a.present();
     } catch (err) {
       console.error(err);
-      await this.aviso(err instanceof Error ? err.message : 'No se pudo compartir');
+      await this.toast.mostrar(err instanceof Error ? err.message : 'No se pudo compartir');
     }
   }
 
   // ---------- Utilidades ----------
-  private async guardar(cambios: Parameters<DataService['actualizarExamen']>[1]) {
+  /** Devuelve false (y avisa) si no se ha podido guardar. */
+  private async guardar(cambios: Parameters<DataService['actualizarExamen']>[1]): Promise<boolean> {
     const e = this.examen();
-    if (!e) return;
+    if (!e) return false;
     try {
       await this.data.actualizarExamen(e.id, cambios);
+      return true;
     } catch (err) {
       console.error(err);
-      await this.aviso('No se pudo guardar el cambio');
+      await this.toast.mostrar('No se pudo guardar el cambio');
+      return false;
     }
-  }
-
-  private async aviso(message: string) {
-    const t = await this.toast.create({ message, duration: 2600, position: 'bottom' });
-    await t.present();
   }
 }

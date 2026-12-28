@@ -85,7 +85,7 @@
             @for (a of apuntesDia(); track a.id) {
               <li>
                 <label [class.hecha]="a.hecho">
-                  <input type="checkbox" [checked]="a.hecho" (change)="data.marcarApunte(a)" />
+                  <input type="checkbox" [checked]="a.hecho" (change)="data.cambiarApunte(a, { hecho: !a.hecho })" />
                   <span>{{ a.texto }}</span>
                 </label>
               </li>

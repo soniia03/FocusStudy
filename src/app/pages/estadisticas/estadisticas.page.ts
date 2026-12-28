@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular/standalone';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+
 import { lunesDe, minutosPorAsignatura, minutosPorSemana, textoHoras } from '../../common/estadisticas';
 import { fechaISO, formatoFecha } from '../../common/utils';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { DataService } from '../../services/data.service';
 import { RegistroService } from '../../services/registro.service';
 
@@ -48,7 +49,8 @@ import { RegistroService } from '../../services/registro.service';
         <section class="seccion">
           <h3>🔥 Racha de estudio</h3>
           <p>
-            <strong>{{ racha().actual }} {{ racha().actual === 1 ? 'día' : 'días' }} seguidos</strong> · tu récord:
+            <strong>{{ racha().actual }} {{ racha().actual === 1 ? 'día seguido' : 'días seguidos' }}</strong> · tu
+            récord:
             {{ racha().mejor }}
           </p>
           <p class="ayuda">

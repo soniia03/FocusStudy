@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import { MenuComponent } from './components/menu/menu.component';
+
 import { registrarIconos } from './common/icons';
+import { MenuComponent } from './components/menu/menu.component';
 import { AuthService } from './services/auth.service';
+import { AvisosMovilService } from './services/avisos-movil.service';
 import { DataService } from './services/data.service';
 import { TemaService } from './services/tema.service';
-import { AvisosMovilService } from './services/avisos-movil.service';
 
 @Component({
   selector: 'app-root',

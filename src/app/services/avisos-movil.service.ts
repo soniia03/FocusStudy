@@ -2,8 +2,10 @@ import { Injectable, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+
 import { avisosDeExamenes } from '../common/avisos';
-import { Examen } from '../common/models/focusstudy.model';
+import type { Examen } from '../common/models/focusstudy.model';
+
 import { DataService } from './data.service';
 
 /** Marca para cancelar solo las notificaciones que programa este servicio. */

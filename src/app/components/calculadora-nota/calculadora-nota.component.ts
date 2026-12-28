@@ -1,5 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { Examen } from '../../common/models/focusstudy.model';
+
+import type { Examen } from '../../common/models/focusstudy.model';
 import { fmtNota } from '../../common/utils';
 
 /** "¿Qué nota necesito?" con el peso (%) de los exámenes de una asignatura. */
@@ -11,7 +12,15 @@ import { fmtNota } from '../../common/utils';
       <h3>¿Qué nota necesito?</h3>
       <label>
         Quiero sacar de media
-        <input type="number" min="0" max="10" step="0.5" inputmode="decimal" [value]="objetivo()" (input)="cambiar($event)" />
+        <input
+          type="number"
+          min="0"
+          max="10"
+          step="0.5"
+          inputmode="decimal"
+          [value]="objetivo()"
+          (input)="cambiar($event)"
+        />
       </label>
       <p class="resultado">{{ mensaje() }}</p>
       @if (suspendidos().length > 0) {
@@ -83,7 +92,7 @@ export class CalculadoraNotaComponent {
     return `Necesitas un ${fmtNota(necesaria)} de media en el ${queda} % que queda.`;
   });
 
-  cambiar(ev: Event) {
+  cambiar(ev: Event): void {
     const n = Number((ev.target as HTMLInputElement).value);
     this.objetivo.set(Math.min(10, Math.max(0, n)));
   }

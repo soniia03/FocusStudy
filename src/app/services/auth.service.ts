@@ -1,9 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { AlertController } from '@ionic/angular/standalone';
+import type { User } from 'firebase/auth';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
-  User,
   browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   linkWithCredential,
@@ -15,9 +15,15 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { Unsubscribe, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import type { Unsubscribe } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+
+import type { Perfil } from '../common/models/focusstudy.model';
+
 import { auth, db } from './firebase';
-import { Perfil } from '../common/models/focusstudy.model';
+
+/** Nombre de la cuenta o, si no tiene, el principio del correo. */
+const nombreDe = (u: User): string => u.displayName || u.email?.split('@')[0] || 'Usuario';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -42,22 +48,22 @@ export class AuthService {
           // aunque Firestore tarde o aún no esté configurado.
           this.perfil.set({
             uid: user.uid,
-            nombre: user.displayName ?? user.email?.split('@')[0] ?? 'Usuario',
+            nombre: nombreDe(user),
             email: user.email ?? '',
             foto: '',
           });
           this.unsubPerfil = onSnapshot(
-              doc(db, 'users', user.uid),
-              (s) => {
-                const d = s.data();
-                this.perfil.set({
-                  uid: user.uid,
-                  nombre: d?.['nombre'] || user.displayName || user.email?.split('@')[0] || 'Usuario',
-                  email: d?.['email'] ?? user.email ?? '',
-                  foto: d?.['foto'] ?? '',
-                });
-              },
-              (e) => console.error('perfil', e),
+            doc(db, 'users', user.uid),
+            (s) => {
+              const d = s.data();
+              this.perfil.set({
+                uid: user.uid,
+                nombre: d?.['nombre'] || nombreDe(user),
+                email: d?.['email'] ?? user.email ?? '',
+                foto: d?.['foto'] ?? '',
+              });
+            },
+            (e) => console.error('perfil', e),
           );
         } else {
           this.perfil.set(null);
@@ -99,7 +105,7 @@ export class AuthService {
     // Primera vez: se crea el perfil igual que en el registro normal.
     if (!(await getDoc(ref)).exists()) {
       await setDoc(ref, {
-        nombre: cred.user.displayName ?? cred.user.email?.split('@')[0] ?? 'Usuario',
+        nombre: nombreDe(cred.user),
         email: (cred.user.email ?? '').toLowerCase(),
         foto: '',
         creado: Date.now(),
@@ -125,7 +131,7 @@ export class AuthService {
           handler: (datos: { clave: string }) => {
             if (datos.clave.length < 6) return false;
             void linkWithCredential(user, EmailAuthProvider.credential(user.email!, datos.clave)).catch((e) =>
-                console.error('contraseña', e),
+              console.error('contraseña', e),
             );
             return true;
           },
@@ -150,9 +156,9 @@ export class AuthService {
     if (!u) throw new Error('Sin sesión');
     const p = this.perfil();
     await setDoc(
-        doc(db, 'users', u.uid),
-        { foto: dataUrl, nombre: p?.nombre ?? u.displayName ?? '', email: p?.email ?? u.email ?? '' },
-        { merge: true },
+      doc(db, 'users', u.uid),
+      { foto: dataUrl, nombre: p?.nombre ?? u.displayName ?? '', email: p?.email ?? u.email ?? '' },
+      { merge: true },
     );
   }
 

@@ -1,7 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { DataService } from '../../services/data.service';
-import { Examen, Sesion } from '../../common/models/focusstudy.model';
+
+import type { Examen, Sesion } from '../../common/models/focusstudy.model';
 import { fechaISO, formatoFecha } from '../../common/utils';
+import { DataService } from '../../services/data.service';
 
 /**
  * Sesiones de estudio.
@@ -50,9 +51,9 @@ import { fechaISO, formatoFecha } from '../../common/utils';
   styles: [
     `
       .caja {
-        background: #fff;
-        color: #0f1b3d;
-        border: 1px solid #e2e8f0;
+        background: var(--fs-tarjeta);
+        color: var(--fs-texto);
+        border: 1px solid var(--fs-borde);
         border-radius: 14px;
         padding: 12px;
         margin-bottom: 12px;
@@ -63,7 +64,7 @@ import { fechaISO, formatoFecha } from '../../common/utils';
       }
       .sesion {
         padding: 10px 0;
-        border-top: 1px solid #e2e8f0;
+        border-top: 1px solid var(--fs-borde);
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -76,6 +77,13 @@ import { fechaISO, formatoFecha } from '../../common/utils';
         display: flex;
         align-items: center;
         gap: 8px;
+      }
+      input {
+        padding: 6px 8px;
+        border: 1px solid var(--fs-borde-fuerte);
+        border-radius: 10px;
+        background: var(--fs-tarjeta);
+        color: var(--fs-texto);
       }
       .botones {
         display: flex;
@@ -96,8 +104,8 @@ import { fechaISO, formatoFecha } from '../../common/utils';
         color: #fff;
       }
       .no {
-        background: #e2e8f0;
-        color: #334155;
+        background: var(--fs-borde);
+        color: var(--fs-texto-suave);
       }
     `,
   ],
@@ -121,12 +129,12 @@ export class SesionesComponent {
       .sort((a, b) => (a.sesion.fecha + a.sesion.hora).localeCompare(b.sesion.fecha + b.sesion.hora));
   });
 
-  cambiarHora(e: Examen, s: Sesion, ev: Event) {
+  cambiarHora(e: Examen, s: Sesion, ev: Event): void {
     const hora = (ev.target as HTMLInputElement).value;
     if (hora) this.cambiar(e, s, { hora });
   }
 
-  async cambiar(e: Examen, s: Sesion, cambios: Partial<Sesion>) {
+  async cambiar(e: Examen, s: Sesion, cambios: Partial<Sesion>): Promise<void> {
     const sesiones = (e.sesiones ?? []).map((x) => (x.fecha === s.fecha ? { ...x, ...cambios } : x));
     try {
       await this.data.actualizarExamen(e.id, { sesiones });

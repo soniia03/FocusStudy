@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
+
+import { leerBase64 } from '../common/utils';
+
 import { modeloEstudio, modeloIA } from './firebase';
 
 @Injectable({ providedIn: 'root' })
 export class IaService {
-  /** Envía un solo PDF, foto o Word y devuelve el JSON de la respuesta. */
-  desdeArchivo<T>(archivo: File, prompt: string): Promise<T> {
-    return this.desdeArchivos<T>([archivo], prompt);
-  }
-
   /** Envía varios documentos a la vez. El Word se convierte antes a texto. */
   async desdeArchivos<T>(archivos: File[], prompt: string): Promise<T> {
     const partes: unknown[] = [prompt];
@@ -15,7 +13,7 @@ export class IaService {
     for (const archivo of archivos) {
       const nombre = archivo.name.toLowerCase();
       if (nombre.endsWith('.docx')) {
-        // @ts-ignore mammoth no trae tipos para la versión de navegador
+        // @ts-expect-error mammoth no trae tipos para la versión de navegador
         const mammoth = await import('mammoth/mammoth.browser');
         const { value } = await (mammoth.default ?? mammoth).extractRawText({
           arrayBuffer: await archivo.arrayBuffer(),
@@ -27,7 +25,7 @@ export class IaService {
         if (!mimeType.startsWith('image/') && mimeType !== 'application/pdf') {
           throw new Error(`«${archivo.name}» no vale. Usa un PDF, una foto o un Word .docx.`);
         }
-        const data = await this.aBase64(archivo);
+        const data = await leerBase64(archivo);
         partes.push({ type: 'inlineData', inlineData: { mimeType, data } });
       }
     }
@@ -40,7 +38,7 @@ export class IaService {
       t = r.response.text();
     } catch (e) {
       console.error('IA', e);
-      throw new Error(this.mensajeError(e));
+      throw new Error(this.mensajeError(e), { cause: e });
     }
 
     try {
@@ -83,15 +81,6 @@ export class IaService {
     if (/failed to fetch|network|load failed/i.test(texto))
       return 'No hay conexión. Revisa internet y vuelve a probar.';
     return 'No se ha podido preparar el estudio. Vuelve a intentarlo.';
-  }
-
-  private aBase64(archivo: File): Promise<string> {
-    return new Promise<string>((ok, mal) => {
-      const lector = new FileReader();
-      lector.onload = () => ok(String(lector.result).split(',')[1]);
-      lector.onerror = () => mal(lector.error);
-      lector.readAsDataURL(archivo);
-    });
   }
 
   /** Pide un texto corto a la IA. Si falla, devuelve el texto de respaldo. */

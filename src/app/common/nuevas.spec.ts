@@ -1,8 +1,9 @@
+import type { Examen, Ficha, RegistroEstudio } from '../common/models/focusstudy.model';
+
 import { avisosDeExamenes } from './avisos';
 import { leerCodigo, prepararCompartida } from './compartir';
 import { calcularRacha, lunesDe, minutosPorAsignatura } from './estadisticas';
 import { crearIcs } from './ics';
-import { Examen, Ficha, RegistroEstudio } from '../common/models/focusstudy.model';
 import { responderFicha, tocaRepasar } from './repaso';
 
 const ficha: Ficha = { pregunta: 'p', opciones: [], correcta: 0, respuesta: 'r' };

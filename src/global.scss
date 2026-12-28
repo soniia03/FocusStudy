@@ -32,8 +32,6 @@
  * https://ionicframework.com/docs/theming/dark-mode
  */
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.class.css';
 /* =========================================
    AJUSTES PARA QUE LOS HEADERS SE VEAN MÁS GRANDES EN ORDENADOR
@@ -57,50 +55,24 @@ ion-toolbar ion-button ion-icon {
    COLORES GLOBALES DE LA APP (Basados en el logo)
    ========================================= */
 :root {
-  --fs-azul: #25344f;
-  --fs-marca: #0F1B3D;
-  --fs-teal: #0E9AA7;
-  --fs-teal-claro: #1FC2D0;
-  --fs-primario: #4a86b8;
-  --fs-verde: #3f9d6b;
-  --fs-rojo: #d6615a;
-  --fs-naranja: #e0a23a;
-  --fs-gris: #6b7a90;
-  --fs-borde: #e3eaf1;
-  --fs-suave: #e3f1f4;
-  --fs-suave-borde: #cfe5e9;
-  --fs-suave-texto: #1e5f6b;
-}
-
-/* =========================================
-   ESTILO PARA EL MENÚ DESPLEGABLE (POPOVER)
-   ========================================= */
-.menu-popover-personalizado {
-  --backdrop-opacity: 0 !important;
-}
-
-.menu-popover-personalizado ion-content {
-  --background: var(--fs-tarjeta);
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  border: 1px solid var(--fs-borde);
-}
-
-/* =========================================================
-   FocusStudy · estilos compartidos (pegar al final de src/global.scss)
-   ========================================================= */
-:root {
-  --fs-azul: #0F1B3D;
-  --fs-teal: #0E9AA7;
-  --fs-teal-claro: #1FC2D0;
+  --fs-azul: #0f1b3d;
+  --fs-marca: #0f1b3d;
+  --fs-teal: #0e9aa7;
+  --fs-teal-claro: #1fc2d0;
   --fs-primario: #2563eb;
   --fs-verde: #16a34a;
   --fs-rojo: #d6615a;
   --fs-naranja: #e0a23a;
   --fs-gris: #64748b;
   --fs-borde: #e2e8f0;
+  --fs-suave: #e3f1f4;
+  --fs-suave-borde: #cfe5e9;
+  --fs-suave-texto: #1e5f6b;
 }
 
+/* =========================================================
+   FocusStudy · estilos compartidos
+   ========================================================= */
 .fondo-app { --background: var(--fs-fondo); color: var(--fs-texto); }
 .contenedor { max-width: 700px; margin: 0 auto; padding: 16px; }
 .contenedor.ancho { max-width: 960px; }
@@ -211,14 +183,12 @@ ion-menu ion-item.activo { --background: var(--fs-activo); font-weight: 700; }
 .chips-info { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 
 /* ---------- Filas (calendario, ficha de asignatura, notificaciones) ---------- */
-.fila-examen, .aviso { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--fs-borde); border-radius: 10px; background: var(--fs-tarjeta); margin: 6px 0; text-decoration: none; color: var(--fs-azul); }
-.aviso.urgente { border-color: var(--fs-rojo); background: #fef2f2; }
+.fila-examen { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--fs-borde); border-radius: 10px; background: var(--fs-tarjeta); margin: 6px 0; text-decoration: none; color: var(--fs-azul); }
 .barra-color { width: 6px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
 .fila-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
 .fila-texto small { color: var(--fs-gris); }
 .fila-texto em { font-style: normal; font-size: 0.8rem; font-weight: 600; }
 .nota-fila { font-size: 1.1rem; color: var(--fs-verde); }
-.lista-avisos { display: flex; flex-direction: column; }
 
 /* ---------- Ficha de examen / asignatura ---------- */
 .paginacion { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -227,10 +197,6 @@ ion-menu ion-item.activo { --background: var(--fs-activo); font-weight: 700; }
 .ficha-cab { position: relative; background: var(--fs-tarjeta); border: 1px solid var(--fs-borde); border-radius: 14px; padding: 16px; margin-bottom: 12px; overflow: hidden; }
 .franja-h { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; }
 .ficha-cab h2 { margin: 4px 0 8px; font-size: 1.3rem; }
-.cuenta-atras { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; margin-top: 10px; color: var(--fs-primario); }
-.cuenta-atras ion-icon { font-size: 1.5rem; }
-.nota-final { margin-top: 12px; padding: 12px; border-radius: 12px; text-align: center; background: var(--fs-fondo-suave); display: flex; flex-direction: column; gap: 4px; }
-.nota-final strong { font-size: 2.6rem; line-height: 1; }
 .aviso-bloqueo { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1px solid var(--fs-naranja); border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; color: #9a6a1f; }
 .seccion { background: var(--fs-tarjeta); border: 1px solid var(--fs-borde); border-radius: 14px; padding: 14px; margin: 12px 0; }
 .seccion h3 { margin: 0 0 10px; font-size: 1rem; }
@@ -247,8 +213,6 @@ ion-menu ion-item.activo { --background: var(--fs-activo); font-weight: 700; }
 .checklist input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--fs-verde); }
 .docs a { flex: 1; color: var(--fs-primario); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn-icono { background: none; border: 0; color: var(--fs-rojo); font-size: 1.2rem; cursor: pointer; }
-.nueva-tarea { display: flex; gap: 8px; margin-top: 8px; }
-.nueva-tarea input { flex: 1; padding: 10px; border: 1px solid var(--fs-borde-fuerte); border-radius: 10px; }
 .btn-subir { display: inline-flex; align-items: center; gap: 8px; border: 1px dashed var(--fs-gris); border-radius: 10px; padding: 10px 14px; cursor: pointer; color: var(--fs-azul); }
 .area-notas { width: 100%; padding: 10px; border: 1px solid var(--fs-borde-fuerte); border-radius: 10px; font-family: inherit; }
 .acciones-fila { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -309,7 +273,7 @@ ion-progress-bar { --progress-background: #86c5cf; --background: var(--fs-fondo-
 .res-semana { background: #fef3c7; color: #92400e; }
 .res-espera { background: #e1edf7; color: #3b6f9e; }
 .res-final { background: #e4f3ea; color: #2f7a52; }
-.lista-avisos { gap: 10px; }
+.lista-avisos { display: flex; flex-direction: column; gap: 10px; }
 .aviso-grande { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--fs-tarjeta); border: 1px solid var(--fs-borde); border-left: 6px solid #94a3b8; border-radius: 12px; text-decoration: none; color: var(--fs-texto); }
 .aviso-grande[data-nivel='urgente'] { border-left-color: #ef4444; }
 .aviso-grande[data-nivel='semana'] { border-left-color: #f59e0b; }
@@ -332,7 +296,7 @@ ion-progress-bar { --progress-background: #86c5cf; --background: var(--fs-fondo-
 /* ---------- Plan de estudio ---------- */
 .plan-dia { min-height: 52px; border-radius: 10px; border: 1px solid var(--fs-borde); background: var(--fs-tarjeta); color: var(--fs-texto); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .plan-dia.vacio { background: transparent; border-color: transparent; }
-.plan-dia.si { background: #e4f3ea; border-color: #cde8d8; }
+.plan-dia.si { background: #e4f3ea; border-color: #cde8d8; color: #0f1b3d; }
 .plan-dia.no { background: var(--fs-borde); color: var(--fs-gris); }
 .plan-dia.pasado { opacity: 0.45; }
 .plan-dia.examen { border: 2px solid #ef4444; }
@@ -416,7 +380,6 @@ html.tema-oscuro .btn-principal { --background: #2f7f89; --background-activated:
 html.tema-oscuro .pomo-acciones button.principal,
 html.tema-oscuro .dias-estudio button.elegido,
 html.tema-oscuro button.boton-confirmar { background: #2f7f89; color: #fff; }
-html.tema-oscuro .menu-popover-personalizado ion-content { --background: var(--fs-tarjeta); border-color: var(--fs-borde); }
 html.tema-oscuro .btn-google { border-color: var(--fs-borde); }
 html.tema-oscuro .acceso-movil { box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
 /* Colores pastel (estados, avisos): se apagan para que no deslumbren */
@@ -431,7 +394,6 @@ html.tema-oscuro .res-final,
 html.tema-oscuro .plan-dia.si,
 html.tema-oscuro .aviso-ok,
 html.tema-oscuro .aviso-error,
-html.tema-oscuro .aviso.urgente,
 html.tema-oscuro .aviso-bloqueo { filter: brightness(0.78) saturate(0.9); }
 .opciones-tema button b { font-size: 1.4rem; }
 
@@ -442,16 +404,16 @@ html.tema-oscuro .aviso-bloqueo { filter: brightness(0.78) saturate(0.9); }
   box-sizing: border-box;
   margin: 8px 0;
   padding: 12px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--fs-borde-fuerte);
   border-radius: 10px;
-  background: #fff;
-  color: #111c3d;
+  background: var(--fs-tarjeta);
+  color: var(--fs-texto);
   font-size: 15px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
 .opcion-repaso:disabled { cursor: default; }
-.opcion-repaso.marcada { border: 2px solid #2563eb; background: #dbeafe; }
-.opcion-repaso.bien { background: #dcfce7; border-color: #16a34a; }
-.opcion-repaso.mal { background: #fee2e2; border-color: #dc2626; }
+.opcion-repaso.marcada { border: 2px solid #2563eb; background: #dbeafe; color: #111c3d; }
+.opcion-repaso.bien { color: #111c3d; background: #dcfce7; border-color: #16a34a; }
+.opcion-repaso.mal { color: #111c3d; background: #fee2e2; border-color: #dc2626; }

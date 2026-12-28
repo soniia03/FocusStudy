@@ -36,7 +36,7 @@
                   Media {{ fmtNota(media(a)) }}
                 </span>
               }
-              @if (!colocada(a)) {
+              @if (!data.colocada(a.id)) {
                 <span class="chip-info pendiente">Pendiente en horario</span>
               }
             </div>

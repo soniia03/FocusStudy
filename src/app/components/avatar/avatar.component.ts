@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+
 import { AuthService } from '../../services/auth.service';
 
 /** Foto de perfil del usuario. Se actualiza sola en todas las pantallas. */

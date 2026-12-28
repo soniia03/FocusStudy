@@ -1,14 +1,8 @@
-import { Ficha } from './models/focusstudy.model';
-import { fechaISO, parseFecha } from './utils';
+import type { Ficha } from './models/focusstudy.model';
+import { fechaISO, sumarDias } from './utils';
 
 /** Días que pasan entre repaso y repaso de una ficha fallada. */
-export const INTERVALOS = [1, 3, 7, 14];
-
-function dentroDe(dias: number, desde: string): string {
-  const d = parseFecha(desde)!;
-  d.setDate(d.getDate() + dias);
-  return fechaISO(d);
-}
+const INTERVALOS = [1, 3, 7, 14];
 
 /** ¿Está la ficha pendiente de repaso hoy? Las falladas antiguas (sin fecha) cuentan como pendientes. */
 export function tocaRepasar(f: Ficha, hoy: string = fechaISO()): boolean {
@@ -26,7 +20,7 @@ export function enRepaso(f: Ficha): boolean {
  * Acertarla antes de tiempo no adelanta el ciclo. (Firestore no admite undefined: las claves se borran.)
  */
 export function responderFicha(f: Ficha, fallada: boolean, hoy: string = fechaISO()): Ficha {
-  if (fallada) return { ...f, fallada: true, repaso: { nivel: 0, proxima: dentroDe(INTERVALOS[0], hoy) } };
+  if (fallada) return { ...f, fallada: true, repaso: { nivel: 0, proxima: sumarDias(hoy, INTERVALOS[0]) } };
   if (!enRepaso(f) || !tocaRepasar(f, hoy)) return { ...f };
   const nivel = (f.repaso?.nivel ?? 0) + 1;
   if (nivel >= INTERVALOS.length) {
@@ -34,5 +28,5 @@ export function responderFicha(f: Ficha, fallada: boolean, hoy: string = fechaIS
     delete limpia.repaso;
     return limpia;
   }
-  return { ...f, fallada: true, repaso: { nivel, proxima: dentroDe(INTERVALOS[nivel], hoy) } };
+  return { ...f, fallada: true, repaso: { nivel, proxima: sumarDias(hoy, INTERVALOS[nivel]) } };
 }

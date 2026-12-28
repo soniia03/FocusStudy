@@ -14,12 +14,13 @@ import {
   IonToolbar,
   MenuController,
 } from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
+
 import { textoDias, diasHasta } from '../../common/utils';
-import { AvatarComponent } from '../avatar/avatar.component';
-import { SesionesComponent } from '../sesiones/sesiones.component';
-import { RecordatoriosComponent } from '../recordatorios/recordatorios.component';
 import { AgendaAvisosService } from '../../services/agenda-avisos.service';
+import { DataService } from '../../services/data.service';
+import { AvatarComponent } from '../avatar/avatar.component';
+import { RecordatoriosComponent } from '../recordatorios/recordatorios.component';
+import { SesionesComponent } from '../sesiones/sesiones.component';
 
 /**
  * Cabecera única para toda la app:
@@ -133,6 +134,15 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
         text-align: center;
         font-weight: 700;
       }
+      /* En el móvil no cabe centrado: va entre el logo y los botones para no taparse */
+      @media (max-width: 700px) {
+        ion-title {
+          position: static;
+          padding: 0 4px;
+          font-size: 1rem !important;
+          letter-spacing: 0;
+        }
+      }
       .logo {
         height: 34px;
         width: auto;
@@ -186,14 +196,14 @@ export class AppHeaderComponent {
     return textoDias(diasHasta(fecha));
   }
 
-  abrirCampana(ev: Event) {
+  abrirCampana(ev: Event): void {
     this.avisos.actualizarHoy();
     this.evento.set(ev);
     this.campanaAbierta.set(true);
   }
 
   /** La foto del usuario ES el menú hamburguesa. */
-  async abrirMenu() {
+  async abrirMenu(): Promise<void> {
     await this.menu.open('principal');
   }
 }

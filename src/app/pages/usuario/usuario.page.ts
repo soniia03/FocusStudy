@@ -1,14 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ActionSheetController, IonButton, IonContent, IonIcon, ToastController } from '@ionic/angular/standalone';
-import { AuthService } from '../../services/auth.service';
-import { DataService } from '../../services/data.service';
-import { Apariencia, TemaService } from '../../services/tema.service';
-import { Animo } from '../../common/models/focusstudy.model';
-import { redimensionarImagen } from '../../common/utils';
+import { ActionSheetController, IonButton, IonContent, IonIcon } from '@ionic/angular/standalone';
+
+import type { Animo } from '../../common/models/focusstudy.model';
+import { fechaISO, redimensionarImagen } from '../../common/utils';
+import { AgendaComponent } from '../../components/agenda/agenda.component';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
-import { AgendaComponent } from '../../components/agenda/agenda.component';
+import { AuthService } from '../../services/auth.service';
+import { DataService } from '../../services/data.service';
+import type { Apariencia } from '../../services/tema.service';
+import { TemaService } from '../../services/tema.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-usuario',
@@ -22,7 +25,7 @@ export class UsuarioPage {
   protected tema = inject(TemaService);
   private router = inject(Router);
   private sheet = inject(ActionSheetController);
-  private toast = inject(ToastController);
+  private toast = inject(ToastService);
 
   readonly opcionesTema: { id: Apariencia; emoji: string; texto: string }[] = [
     { id: 'auto', emoji: '🌗', texto: 'Automático' },
@@ -81,19 +84,23 @@ export class UsuarioPage {
     },
   };
 
+  /** El ánimo guardado solo cuenta si es de hoy. */
+  animoHoy = computed(() => {
+    const a = this.data.animo();
+    return a.fecha === fechaISO() ? a.actual : null;
+  });
+
   consejo = computed(() => {
-    const a = this.data.animo().actual;
+    const a = this.animoHoy();
     return a ? this.consejos[a] : null;
   });
 
-  async elegirAnimo(a: Animo) {
-    const d = new Date();
-    const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  async elegirAnimo(a: Animo): Promise<void> {
     try {
-      await this.data.guardarAnimo(a, fecha);
+      await this.data.guardarAnimo(a, fechaISO());
     } catch (e) {
       console.error(e);
-      await this.aviso('No se pudo guardar cómo estás');
+      await this.toast.mostrar('No se pudo guardar cómo estás');
     }
   }
 
@@ -103,7 +110,7 @@ export class UsuarioPage {
   tieneFoto = computed(() => !!this.auth.perfil()?.foto);
 
   /** Menú tipo WhatsApp: ver, tomar, subir o borrar la foto. */
-  async opcionesFoto(camara: HTMLInputElement, galeria: HTMLInputElement) {
+  async opcionesFoto(camara: HTMLInputElement, galeria: HTMLInputElement): Promise<void> {
     const botones = [];
     if (this.tieneFoto())
       botones.push({ text: 'Ver foto', icon: 'eye-outline', handler: () => this.viendoFoto.set(true) });
@@ -122,7 +129,7 @@ export class UsuarioPage {
     await sh.present();
   }
 
-  async fotoElegida(ev: Event) {
+  async fotoElegida(ev: Event): Promise<void> {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
@@ -131,32 +138,27 @@ export class UsuarioPage {
     try {
       const dataUrl = await redimensionarImagen(file, 256);
       await this.auth.guardarFoto(dataUrl);
-      await this.aviso('Foto actualizada');
+      await this.toast.mostrar('Foto actualizada');
     } catch (e) {
       console.error(e);
-      await this.aviso('No se pudo guardar la foto');
+      await this.toast.mostrar('No se pudo guardar la foto');
     } finally {
       this.guardando.set(false);
     }
   }
 
-  async borrarFoto() {
+  async borrarFoto(): Promise<void> {
     try {
       await this.auth.guardarFoto('');
-      await this.aviso('Foto eliminada');
+      await this.toast.mostrar('Foto eliminada');
     } catch (e) {
       console.error(e);
-      await this.aviso('No se pudo borrar la foto');
+      await this.toast.mostrar('No se pudo borrar la foto');
     }
   }
 
-  async cerrarSesion() {
+  async cerrarSesion(): Promise<void> {
     await this.auth.salir();
     await this.router.navigate(['/login'], { replaceUrl: true });
-  }
-
-  private async aviso(message: string) {
-    const t = await this.toast.create({ message, duration: 2200, position: 'bottom' });
-    await t.present();
   }
 }

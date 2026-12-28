@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DataService } from '../../services/data.service';
+
 import { diasHasta, textoDias } from '../../common/utils';
+import { DataService } from '../../services/data.service';
 
 /** Las tres tareas sin hacer de los exámenes más cercanos. */
 @Component({

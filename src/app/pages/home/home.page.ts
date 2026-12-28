@@ -1,14 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
-import { AuthService } from '../../services/auth.service';
-import { RegistroService } from '../../services/registro.service';
-import { DataService } from '../../services/data.service';
-import { Examen } from '../../common/models/focusstudy.model';
-import { fmtNota, formatoFecha } from '../../common/utils';
+
+import type { Examen } from '../../common/models/focusstudy.model';
+import { fechaISO, fmtNota, formatoFecha, nombreMes } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { HoyTocaComponent } from '../../components/hoy-toca/hoy-toca.component';
+import { AuthService } from '../../services/auth.service';
+import { DataService } from '../../services/data.service';
+import { RegistroService } from '../../services/registro.service';
 
 interface Celda {
   numero: number;
@@ -17,21 +18,6 @@ interface Celda {
   examenes: Examen[];
   apuntes: number;
 }
-
-const MESES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-];
 
 @Component({
   selector: 'app-home',
@@ -48,7 +34,7 @@ export class HomePage {
   mes = signal(new Date().getMonth());
   diaSel = signal<string | null>(null);
 
-  nombreMes = computed(() => `${MESES[this.mes()]} ${this.anio()}`);
+  nombreMes = computed(() => nombreMes(new Date(this.anio(), this.mes(), 1)));
 
   celdas = computed<Celda[]>(() => {
     const a = this.anio();
@@ -58,12 +44,11 @@ export class HomePage {
     const primero = new Date(a, m, 1);
     const total = new Date(a, m + 1, 0).getDate();
     const vacios = (primero.getDay() + 6) % 7; // semana empieza en lunes
-    const t = new Date();
-    const hoyStr = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    const hoyStr = fechaISO();
     const res: Celda[] = [];
     for (let i = 0; i < vacios; i++) res.push({ numero: 0, fecha: '', hoy: false, examenes: [], apuntes: 0 });
     for (let d = 1; d <= total; d++) {
-      const fecha = `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const fecha = fechaISO(new Date(a, m, d));
       res.push({
         numero: d,
         fecha,
@@ -85,22 +70,14 @@ export class HomePage {
   fmtNota = fmtNota;
   formatoFecha = formatoFecha;
 
-  cambiarMes(delta: number) {
-    let m = this.mes() + delta;
-    let a = this.anio();
-    if (m < 0) {
-      m = 11;
-      a--;
-    } else if (m > 11) {
-      m = 0;
-      a++;
-    }
-    this.mes.set(m);
-    this.anio.set(a);
+  cambiarMes(delta: number): void {
+    const d = new Date(this.anio(), this.mes() + delta, 1);
+    this.mes.set(d.getMonth());
+    this.anio.set(d.getFullYear());
     this.diaSel.set(null);
   }
 
-  elegirDia(c: Celda) {
+  elegirDia(c: Celda): void {
     if (!c.fecha) return;
     this.diaSel.set(this.diaSel() === c.fecha ? null : c.fecha);
   }

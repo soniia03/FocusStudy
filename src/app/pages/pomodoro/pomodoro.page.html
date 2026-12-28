@@ -58,7 +58,7 @@
         </div>
         @if (!examenesConFichas().length) {
           <p class="nota-pie">
-            Aún no tienes fichas de examen. Entra en un examen y pulsa «Estudiar con Pomodoro» para crearlas.
+            Aún no tienes fichas de examen. Entra en un examen y pulsa «Crear guía y fichas».
           </p>
         } } @else { @if (examenActual(); as ex) {
         <p class="nota-pie">Examen: <strong>{{ ex.nombre }}</strong> · {{ data.nombreAsignatura(ex.asignaturaId) }}</p>

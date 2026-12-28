@@ -10,10 +10,9 @@ import {
   deleteDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { AuthService } from './auth.service';
-import { db, storage } from './firebase';
-import {
+import { deleteObject, getBytes, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+
+import type {
   Animo,
   Apunte,
   Asignatura,
@@ -21,12 +20,15 @@ import {
   Estado,
   Examen,
   Filtro,
-  HORARIO_DEFECTO,
   Horario,
   PlanEstudio,
   RegistroAnimo,
 } from '../common/models/focusstudy.model';
-import { diasHasta, fechaISO, textoDias } from '../common/utils';
+import { HORARIO_DEFECTO } from '../common/models/focusstudy.model';
+import { diasHasta, fechaISO, fmtNota, leerBase64, porFecha, textoDias } from '../common/utils';
+
+import { AuthService } from './auth.service';
+import { db, storage } from './firebase';
 
 @Injectable({ providedIn: 'root' })
 export class DataService {
@@ -76,7 +78,18 @@ export class DataService {
           collection(db, 'users', u.uid, 'agenda'),
           (s) =>
             this.agenda.set(
-              s.docs.map((d) => ({ ...d.data(), id: d.id }) as Apunte).sort((a, b) => a.creado - b.creado),
+              s.docs
+                .map((d) => {
+                  const x = d.data();
+                  return {
+                    id: d.id,
+                    texto: x['texto'] ?? '',
+                    fecha: x['fecha'] ?? '',
+                    hecho: !!x['hecho'],
+                    creado: x['creado'] ?? 0,
+                  } as Apunte;
+                })
+                .sort((a, b) => a.creado - b.creado),
             ),
           err,
         ),
@@ -140,6 +153,32 @@ export class DataService {
     return this.asignaturas().find((a) => a.id === id);
   }
 
+  /** Busca por nombre, sin distinguir mayúsculas: así no se crea dos veces la misma asignatura. */
+  asignaturaPorNombre(nombre: string): Asignatura | undefined {
+    const n = nombre.trim().toLowerCase();
+    return this.asignaturas().find((a) => a.nombre.trim().toLowerCase() === n);
+  }
+
+  /** Asignaturas por orden alfabético; con filtro, las que tienen algún examen en ese estado. */
+  asignaturasFiltro(f: Filtro): Asignatura[] {
+    const todas = [...this.asignaturas()].sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (f === 'Todos') return todas;
+    return todas.filter((a) => this.examenes().some((e) => e.asignaturaId === a.id && e.estado === f));
+  }
+
+  /** ¿Está la asignatura en alguna celda del horario? */
+  colocada(id: string): boolean {
+    return Object.values(this.horario().celdas).includes(id);
+  }
+
+  examen(id: string): Examen | undefined {
+    return this.examenes().find((e) => e.id === id);
+  }
+
+  examenesDe(asignaturaId: string): Examen[] {
+    return this.examenes().filter((e) => e.asignaturaId === asignaturaId);
+  }
+
   color(id: string): string {
     return this.asignatura(id)?.color ?? '#a9b6c7';
   }
@@ -156,7 +195,7 @@ export class DataService {
   examenesFiltro(f: Filtro): Examen[] {
     const lista = f === 'Todos' ? [...this.examenes()] : this.examenes().filter((e) => e.estado === f);
     const rango = (e: Examen) => (e.estado === 'Finalizado' ? 1 : 0);
-    return lista.sort((a, b) => rango(a) - rango(b) || (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+    return lista.sort((a, b) => rango(a) - rango(b) || porFecha(a, b));
   }
 
   contar(f: Filtro): number {
@@ -166,7 +205,7 @@ export class DataService {
   /** Texto corto del aviso de un examen (para campana y notificaciones). */
   aviso(e: Examen): string {
     const dias = diasHasta(e.fecha);
-    if (e.estado === 'Finalizado') return `Finalizado · nota ${e.notaReal ?? '–'}`;
+    if (e.estado === 'Finalizado') return `Finalizado · nota ${fmtNota(e.notaReal)}`;
     if (dias !== null && dias < 0) {
       return e.estado === 'En preparación'
         ? 'La fecha ya pasó: confirma la nota que piensas'
@@ -202,7 +241,7 @@ export class DataService {
 
   /** Texto grande de la derecha del aviso: nota si está finalizado, o días que faltan. */
   cuentaAviso(e: Examen): string {
-    if (e.estado === 'Finalizado') return String(e.notaReal ?? '–').replace('.', ',');
+    if (e.estado === 'Finalizado') return fmtNota(e.notaReal);
     return textoDias(diasHasta(e.fecha));
   }
 
@@ -216,11 +255,13 @@ export class DataService {
     await updateDoc(doc(db, 'users', this.uid(), 'asignaturas', id), { ...cambios });
   }
 
-  /** Borra la asignatura, sus exámenes y su hueco en el horario. */
+  /** Borra la asignatura, sus exámenes (con sus documentos) y su hueco en el horario. */
   async eliminarAsignatura(id: string): Promise<void> {
     const uid = this.uid();
+    const examenes = this.examenesDe(id);
+    for (const e of examenes) for (const d of e.documentos) await this.borrarArchivo(d);
     const batch = writeBatch(db);
-    for (const e of this.examenes().filter((x) => x.asignaturaId === id)) {
+    for (const e of examenes) {
       batch.delete(doc(db, 'users', uid, 'examenes', e.id));
     }
     batch.delete(doc(db, 'users', uid, 'asignaturas', id));
@@ -235,8 +276,8 @@ export class DataService {
     await addDoc(collection(db, 'users', this.uid(), 'agenda'), { texto, fecha, hecho: false, creado: Date.now() });
   }
 
-  async marcarApunte(a: Apunte): Promise<void> {
-    await updateDoc(doc(db, 'users', this.uid(), 'agenda', a.id), { hecho: !a.hecho });
+  async cambiarApunte(a: Apunte, cambios: Partial<Omit<Apunte, 'id'>>): Promise<void> {
+    await updateDoc(doc(db, 'users', this.uid(), 'agenda', a.id), { ...cambios });
   }
 
   async borrarApunte(a: Apunte): Promise<void> {
@@ -305,7 +346,7 @@ export class DataService {
     const lote = writeBatch(db);
     for (let i = 0; i < n; i++) {
       const parte = file.slice(i * DataService.TROZO, (i + 1) * DataService.TROZO);
-      const datos = await this.base64(parte);
+      const datos = await leerBase64(parte);
       lote.set(doc(db, 'users', this.uid(), 'archivos', `${id}_${i}`), { datos, creado: Date.now() });
     }
     await lote.commit();
@@ -319,26 +360,23 @@ export class DataService {
     };
   }
 
-  private base64(b: Blob): Promise<string> {
-    return new Promise((ok, ko) => {
-      const fr = new FileReader();
-      fr.onload = () => ok(String(fr.result).split(',')[1] ?? '');
-      fr.onerror = () => ko(fr.error);
-      fr.readAsDataURL(b);
-    });
-  }
-
-  /** Descarga/abre un documento guardado en Firestore. */
-  async abrirDocumento(d: Documento): Promise<void> {
+  /** Contenido de un documento, esté en Firestore (en trozos) o en Storage. */
+  async leerArchivo(d: Documento): Promise<BlobPart[]> {
+    if (!d.local) return [await getBytes(ref(storage, d.ruta))];
     const id = d.ruta.replace('archivos/', '');
     const partes: BlobPart[] = [];
     for (let i = 0; i < (d.trozos ?? 1); i++) {
       const s = await getDoc(doc(db, 'users', this.uid(), 'archivos', `${id}_${i}`));
-      const bin = atob((s.data()?.['datos'] as string) ?? '');
-      const bytes = new Uint8Array(bin.length);
-      for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-      partes.push(bytes);
+      const datos = s.data()?.['datos'] as string | undefined;
+      if (datos === undefined) throw new Error(`No he podido leer «${d.nombre}». Bórralo y súbelo otra vez.`);
+      partes.push(Uint8Array.from(atob(datos), (c) => c.charCodeAt(0)));
     }
+    return partes;
+  }
+
+  /** Descarga/abre un documento guardado en Firestore. */
+  async abrirDocumento(d: Documento): Promise<void> {
+    const partes = await this.leerArchivo(d);
     const url = URL.createObjectURL(new Blob(partes, { type: d.tipo || 'application/octet-stream' }));
     const a = document.createElement('a');
     a.href = url;

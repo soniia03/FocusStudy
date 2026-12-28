@@ -1,8 +1,10 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { addDoc, collection, onSnapshot } from 'firebase/firestore';
+
 import { calcularRacha } from '../common/estadisticas';
-import { RegistroEstudio } from '../common/models/focusstudy.model';
+import type { RegistroEstudio } from '../common/models/focusstudy.model';
 import { fechaISO } from '../common/utils';
+
 import { AuthService } from './auth.service';
 import { DataService } from './data.service';
 import { db } from './firebase';

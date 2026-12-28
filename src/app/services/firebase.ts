@@ -1,6 +1,8 @@
-import { initializeApp } from 'firebase/app';
-import { browserSessionPersistence, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
 import { Capacitor } from '@capacitor/core';
+import { getAI, getGenerativeModel, GoogleAIBackend, ThinkingLevel } from 'firebase/ai';
+import { initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
+import { browserSessionPersistence, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
 import {
   initializeFirestore,
   memoryLocalCache,
@@ -8,8 +10,7 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
-import { getAI, getGenerativeModel, GoogleAIBackend, ThinkingLevel } from 'firebase/ai';
+
 import { environment } from '../../environments/environment';
 
 export const firebaseApp = initializeApp(environment.firebaseConfig);

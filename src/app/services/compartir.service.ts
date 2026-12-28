@@ -1,7 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { doc, getDocFromServer, setDoc } from 'firebase/firestore';
-import { FichaCompartida, crearCodigo, prepararCompartida } from '../common/compartir';
-import { COLORES, Examen } from '../common/models/focusstudy.model';
+
+import type { FichaCompartida } from '../common/compartir';
+import { crearCodigo, prepararCompartida } from '../common/compartir';
+import type { Examen } from '../common/models/focusstudy.model';
+import { COLORES } from '../common/models/focusstudy.model';
+
 import { AuthService } from './auth.service';
 import { DataService } from './data.service';
 import { db } from './firebase';
@@ -43,9 +47,9 @@ export class CompartirService {
   /** Crea en tu cuenta un examen con la ficha recibida y devuelve su id. */
   async importar(f: FichaCompartida): Promise<string> {
     const nombre = f.asignatura.nombre.trim();
-    const existente = this.data.asignaturas().find((a) => a.nombre.trim().toLowerCase() === nombre.toLowerCase());
     const asignaturaId =
-      existente?.id ?? (await this.data.crearAsignatura({ nombre, profesor: '', color: f.asignatura.color }));
+      this.data.asignaturaPorNombre(nombre)?.id ??
+      (await this.data.crearAsignatura({ nombre, profesor: '', color: f.asignatura.color }));
     const x = f.examen;
     const id = await this.data.crearExamen({
       asignaturaId,
@@ -53,7 +57,7 @@ export class CompartirService {
       evaluacion: x.evaluacion,
       fecha: x.fecha,
       peso: Number(x.peso) || 0,
-      notaMinima: Number(x.notaMinima) || 5,
+      notaMinima: Number(x.notaMinima ?? 5),
       formato: x.formato,
       duracionMin: x.duracionMin,
     });

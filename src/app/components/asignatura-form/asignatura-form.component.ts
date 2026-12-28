@@ -1,8 +1,12 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonInput, ToastController } from '@ionic/angular/standalone';
+import { IonButton, IonInput } from '@ionic/angular/standalone';
+
+import type { Asignatura } from '../../common/models/focusstudy.model';
+import { COLORES } from '../../common/models/focusstudy.model';
 import { DataService } from '../../services/data.service';
-import { Asignatura, COLORES } from '../../common/models/focusstudy.model';
+import { ToastService } from '../../services/toast.service';
 
 /** Formulario de asignatura (nombre, profesor, color). Sirve para crear y para editar. */
 @Component({
@@ -70,7 +74,7 @@ import { Asignatura, COLORES } from '../../common/models/focusstudy.model';
         cursor: pointer;
       }
       .color.elegido {
-        border-color: #0F1B3D;
+        border-color: #0f1b3d;
         box-shadow: 0 0 0 2px #fff inset;
       }
       .acciones {
@@ -87,7 +91,7 @@ export class AsignaturaFormComponent implements OnInit {
   cancelado = output<void>();
 
   private data = inject(DataService);
-  private toast = inject(ToastController);
+  private toast = inject(ToastService);
 
   colores = COLORES;
   nombre = '';
@@ -95,7 +99,7 @@ export class AsignaturaFormComponent implements OnInit {
   color = signal(COLORES[0]);
   guardando = signal(false);
 
-  ngOnInit() {
+  ngOnInit(): void {
     const a = this.asignatura();
     if (a) {
       this.nombre = a.nombre;
@@ -104,10 +108,10 @@ export class AsignaturaFormComponent implements OnInit {
     }
   }
 
-  async guardar() {
+  async guardar(): Promise<void> {
     const nombre = (this.nombre ?? '').trim();
     if (!nombre) {
-      await this.aviso('Escribe el nombre de la asignatura');
+      await this.toast.mostrar('Escribe el nombre de la asignatura');
       return;
     }
     this.guardando.set(true);
@@ -123,14 +127,9 @@ export class AsignaturaFormComponent implements OnInit {
       }
     } catch (e) {
       console.error(e);
-      await this.aviso('No se pudo guardar la asignatura');
+      await this.toast.mostrar('No se pudo guardar la asignatura');
     } finally {
       this.guardando.set(false);
     }
-  }
-
-  private async aviso(message: string) {
-    const t = await this.toast.create({ message, duration: 2200, position: 'bottom' });
-    await t.present();
   }
 }

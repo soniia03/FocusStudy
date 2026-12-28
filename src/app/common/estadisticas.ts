@@ -1,11 +1,5 @@
-import { RegistroEstudio } from './models/focusstudy.model';
-import { fechaISO, parseFecha } from './utils';
-
-function sumarDias(fecha: string, n: number): string {
-  const d = parseFecha(fecha)!;
-  d.setDate(d.getDate() + n);
-  return fechaISO(d);
-}
+import type { RegistroEstudio } from './models/focusstudy.model';
+import { fechaISO, parseFecha, sumarDias } from './utils';
 
 /** Lunes de la semana de esa fecha. */
 export function lunesDe(fecha: string): string {
@@ -34,7 +28,10 @@ export function calcularRacha(
 }
 
 /** Minutos por asignatura en la semana que empieza en `lunes`, de más a menos. */
-export function minutosPorAsignatura(registros: RegistroEstudio[], lunes: string) {
+export function minutosPorAsignatura(
+  registros: RegistroEstudio[],
+  lunes: string,
+): { asignaturaId: string; minutos: number }[] {
   const fin = sumarDias(lunes, 6);
   const total = new Map<string, number>();
   for (const r of registros) {
@@ -45,7 +42,11 @@ export function minutosPorAsignatura(registros: RegistroEstudio[], lunes: string
 }
 
 /** Total de las últimas `n` semanas (la actual la última). */
-export function minutosPorSemana(registros: RegistroEstudio[], n: number, hoy: string = fechaISO()) {
+export function minutosPorSemana(
+  registros: RegistroEstudio[],
+  n: number,
+  hoy: string = fechaISO(),
+): { lunes: string; minutos: number }[] {
   return Array.from({ length: n }, (_, i) => {
     const lunes = sumarDias(lunesDe(hoy), -7 * (n - 1 - i));
     const minutos = minutosPorAsignatura(registros, lunes).reduce((t, x) => t + x.minutos, 0);

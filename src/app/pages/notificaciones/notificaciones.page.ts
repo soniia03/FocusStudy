@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
-import { FILTROS, Filtro } from '../../common/models/focusstudy.model';
-import { diasHasta, formatoFecha } from '../../common/utils';
+
+import type { Filtro } from '../../common/models/focusstudy.model';
+import { FILTROS } from '../../common/models/focusstudy.model';
+import { formatoFecha, porFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { SesionesComponent } from '../../components/sesiones/sesiones.component';
 import { RecordatoriosComponent } from '../../components/recordatorios/recordatorios.component';
+import { SesionesComponent } from '../../components/sesiones/sesiones.component';
+import { DataService } from '../../services/data.service';
 
 @Component({
   selector: 'app-notificaciones',
@@ -25,7 +27,7 @@ export class NotificacionesPage {
     const l = this.data
       .examenes()
       .filter((e) => this.filtro() === 'Todos' || e.estado === this.filtro())
-      .sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+      .sort(porFecha);
     return this.orden() === 'asc' ? l : l.reverse();
   });
 
@@ -35,11 +37,6 @@ export class NotificacionesPage {
 
   etiqueta(f: Filtro): string {
     return f === 'Finalizado' ? 'Finalizados' : f;
-  }
-
-  urgente(fecha: string, estado: string): boolean {
-    const d = diasHasta(fecha);
-    return estado !== 'Finalizado' && d !== null && d <= 3;
   }
 
   fecha = formatoFecha;

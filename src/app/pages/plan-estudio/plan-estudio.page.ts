@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
+
+import { textoHoras } from '../../common/estadisticas';
+import { diasHasta, fechaISO, formatoFecha, nombreMes } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { diasHasta, formatoFecha } from '../../common/utils';
+import { DataService } from '../../services/data.service';
 
 interface Celda {
   fecha: string;
@@ -10,10 +12,6 @@ interface Celda {
   pasado: boolean;
   no: boolean;
   examen: boolean;
-}
-
-function ymd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 @Component({
@@ -28,7 +26,7 @@ export class PlanEstudioPage {
 
   mes = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 
-  nombreMes = computed(() => this.mes().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+  nombreMes = computed(() => nombreMes(this.mes()));
 
   /** Celdas vacías al inicio para que el día 1 caiga en su columna (semana desde lunes). */
   huecos = computed(() => Array.from({ length: (this.mes().getDay() + 6) % 7 }));
@@ -43,9 +41,9 @@ export class PlanEstudioPage {
         .filter((e) => e.estado !== 'Finalizado')
         .map((e) => e.fecha),
     );
-    const hoyStr = ymd(new Date());
+    const hoyStr = fechaISO(new Date());
     return Array.from({ length: total }, (_, i) => {
-      const f = ymd(new Date(m.getFullYear(), m.getMonth(), i + 1));
+      const f = fechaISO(new Date(m.getFullYear(), m.getMonth(), i + 1));
       return { fecha: f, numero: i + 1, pasado: f < hoyStr, no: no.has(f), examen: fechasExamen.has(f) };
     });
   });
@@ -63,25 +61,21 @@ export class PlanEstudioPage {
         for (let i = 0; i < n; i++) {
           const d = new Date();
           d.setDate(d.getDate() + i);
-          if (!no.has(ymd(d))) dias++;
+          if (!no.has(fechaISO(d))) dias++;
         }
         const total = e.minutosDia ? dias * e.minutosDia : null;
         return { e, dias, total };
       });
   });
 
-  horas(min: number): string {
-    const h = Math.floor(min / 60);
-    const m = min % 60;
-    return h ? `${h} h${m ? ' ' + m + ' min' : ''}` : `${m} min`;
-  }
+  horas = textoHoras;
 
-  cambiarMes(n: number) {
+  cambiarMes(n: number): void {
     const m = this.mes();
     this.mes.set(new Date(m.getFullYear(), m.getMonth() + n, 1));
   }
 
-  async alternar(c: Celda) {
+  async alternar(c: Celda): Promise<void> {
     if (c.pasado) return;
     const no = new Set(this.data.plan().diasNo);
     if (no.has(c.fecha)) no.delete(c.fecha);

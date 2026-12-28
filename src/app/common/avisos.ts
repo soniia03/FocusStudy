@@ -1,5 +1,5 @@
 import { DIAS_AVISO } from './ics';
-import { Examen } from './models/focusstudy.model';
+import type { Examen } from './models/focusstudy.model';
 import { parseFecha } from './utils';
 
 export interface AvisoProgramado {

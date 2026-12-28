@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular/standalone';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+
 import { enRepaso, responderFicha, tocaRepasar } from '../../common/repaso';
 import { fechaISO, formatoFecha } from '../../common/utils';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { DataService } from '../../services/data.service';
 
 /** Solo pregunta las fichas falladas que tocan hoy. */
@@ -82,7 +83,7 @@ export class RepasoPage {
         .sort()[0] ?? '',
   );
 
-  contestar(fallada: boolean) {
+  contestar(fallada: boolean): void {
     const c = this.actual();
     if (!c) return;
     this.elegida.set(null);

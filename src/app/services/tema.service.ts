@@ -23,7 +23,7 @@ export class TemaService {
     document.addEventListener('visibilitychange', () => this.aplicar());
   }
 
-  elegir(p: Apariencia) {
+  elegir(p: Apariencia): void {
     this.preferencia.set(p);
     try {
       localStorage.setItem(CLAVE, p);

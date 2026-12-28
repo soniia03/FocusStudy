@@ -1,12 +1,17 @@
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import type { OnDestroy } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
+
+import type { Examen } from '../../common/models/focusstudy.model';
+import { formatoReloj } from '../../common/utils';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { EstudioComponent } from '../../components/estudio/estudio.component';
 import { DataService } from '../../services/data.service';
 import { IaService } from '../../services/ia.service';
 import { RegistroService } from '../../services/registro.service';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { EstudioComponent } from '../../components/estudio/estudio.component';
 
 type Fase = 'inicio' | 'trabajando' | 'pregunta' | 'respuesta' | 'descanso' | 'fin';
 type Mood = 'concentrado' | 'enfadado' | 'contento' | 'esperando' | 'descanso';
@@ -49,15 +54,24 @@ export class PomodoroPage implements OnDestroy {
   private onVisible = () => this.visibilidad();
 
   constructor() {
-    // Si venimos de la ficha del examen, ya llegan el examen y la tarea elegidos.
-    const q = this.route.snapshot.queryParamMap;
-    this.examenId = q.get('examen') ?? '';
-    this.tarea = q.get('tarea') ?? '';
-    if (this.examenId) this.modo.set('examen');
-    else if (q.get('libre')) this.modo.set('libre');
-    else this.mensaje.set('¿Cómo quieres estudiar hoy? Pomodoro libre o con las fichas de un examen.');
-    if (this.examenId && this.tarea)
-      this.mensaje.set(`Vamos con ${this.tarea}. Lee la teoría, practica con las fichas y dale a empezar.`);
+    if (this.route.snapshot.queryParamMap.get('libre')) this.elegirLibre();
+    else this.cambiarModo();
+    // Desde la ficha llegan el examen y la tarea elegidos. Se escucha la URL (y no solo al crear la página)
+    // porque Ionic reutiliza esta pantalla al volver desde la ficha.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => {
+      const examen = q.get('examen');
+      if (!examen || this.fase() === 'trabajando' || this.fase() === 'descanso') return;
+      this.examenId = examen;
+      this.tarea = q.get('tarea') ?? '';
+      this.modo.set('examen');
+      this.fase.set('inicio');
+      this.mood.set('contento');
+      this.mensaje.set(
+        this.tarea
+          ? `Vamos con ${this.tarea}. Lee la teoría, practica con las fichas y dale a empezar.`
+          : '¡Hola! Elige una tarea y empezamos cuando quieras.',
+      );
+    });
     document.addEventListener('visibilitychange', this.onVisible);
   }
 
@@ -67,8 +81,8 @@ export class PomodoroPage implements OnDestroy {
     this.parar();
   }
 
-  examenActual() {
-    return this.data.examenes().find((e) => e.id === this.examenId);
+  examenActual(): Examen | undefined {
+    return this.data.examen(this.examenId);
   }
 
   examenesActivos = computed(() => this.data.examenes().filter((e) => e.estado === 'En preparación'));
@@ -76,7 +90,7 @@ export class PomodoroPage implements OnDestroy {
   /** Exámenes en preparación que ya tienen fichas creadas. */
   examenesConFichas = computed(() => this.examenesActivos().filter((e) => (e.fichas?.length ?? 0) > 0));
 
-  elegirLibre() {
+  elegirLibre(): void {
     this.examenId = '';
     this.tarea = '';
     this.modo.set('libre');
@@ -84,8 +98,8 @@ export class PomodoroPage implements OnDestroy {
     this.mensaje.set('Pomodoro libre: dime qué vas a hacer y empezamos cuando quieras.');
   }
 
-  elegirExamen(id: string) {
-    const e = this.data.examenes().find((x) => x.id === id);
+  elegirExamen(id: string): void {
+    const e = this.data.examen(id);
     if (!e) return;
     this.examenId = id;
     this.tarea = e.guia?.[0]?.titulo ?? '';
@@ -94,7 +108,7 @@ export class PomodoroPage implements OnDestroy {
     this.mensaje.set(`Vamos con ${e.nombre}. Lee la teoría, practica con las fichas y dale a empezar.`);
   }
 
-  cambiarModo() {
+  cambiarModo(): void {
     this.examenId = '';
     this.tarea = '';
     this.modo.set('elegir');
@@ -110,27 +124,24 @@ export class PomodoroPage implements OnDestroy {
 
   progreso = computed(() => (this.total() ? Math.round((1 - this.restante() / this.total()) * 100) : 0));
 
-  reloj = computed(() => {
-    const s = Math.max(0, this.restante());
-    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  });
+  reloj = computed(() => formatoReloj(this.restante()));
 
   nombreTarea(): string {
     const t = this.tarea.trim();
     if (t) return t;
-    const e = this.data.examenes().find((x) => x.id === this.examenId);
+    const e = this.examenActual();
     return e ? `estudiar ${e.nombre}` : 'tu tarea';
   }
 
   /** Al elegir examen, si dura X minutos se sugiere cuántos Pomodoros hacen falta. */
   sugerencia(): string {
-    const e = this.data.examenes().find((x) => x.id === this.examenId);
+    const e = this.examenActual();
     if (!e?.minutosDia) return '';
     const n = Math.max(1, Math.round(e.minutosDia / Math.max(1, this.trabajoMin)));
     return `Quieres dedicar ${e.minutosDia} min al día: son unos ${n} Pomodoro${n > 1 ? 's' : ''} de ${this.trabajoMin} min.`;
   }
 
-  empezar() {
+  empezar(): void {
     if (this.bloqueado()) return;
     this.guardarAjustes();
     this.distracciones.set(0);
@@ -151,7 +162,7 @@ export class PomodoroPage implements OnDestroy {
     this.enCurso = null;
   }
 
-  terminarAntes() {
+  terminarAntes(): void {
     this.apuntarTiempo();
     this.parar();
     this.fase.set('inicio');
@@ -159,9 +170,10 @@ export class PomodoroPage implements OnDestroy {
     this.mensaje.set('Lo dejamos aquí. Cuando quieras, volvemos a empezar.');
   }
 
-  async responder(r: 'si' | 'casi' | 'no') {
+  async responder(r: 'si' | 'casi' | 'no'): Promise<void> {
     // Con un examen elegido, tras responder te llevamos a su ficha para marcar el checklist.
     if (this.examenId) {
+      this.otroPomodoro(); // al volver de la ficha, la pantalla está lista para empezar
       await this.router.navigate(['/detalle-examen', this.examenId], {
         queryParams: { pomo: r, tarea: this.tarea.trim() || null },
       });
@@ -177,13 +189,9 @@ export class PomodoroPage implements OnDestroy {
     this.mood.set(r === 'si' ? 'contento' : r === 'casi' ? 'concentrado' : 'esperando');
     this.mensaje.set(respaldo); // se muestra al momento; la IA lo mejora si responde
 
-    const e = this.data.examenes().find((x) => x.id === this.examenId);
-    const contexto = e
-      ? `Examen: ${e.nombre}, fecha ${e.fecha}, dura ${e.duracionMin ?? '?'} min, quiere estudiar ${e.minutosDia ?? '?'} min al día.`
-      : 'Sin examen concreto.';
     const texto = await this.ia.texto(
       `Eres Foco, una mascota de estudio amable. Responde en español, máximo 2 frases, con ánimo y sin regañar.
-Tarea: ${this.nombreTarea()}. ${contexto}
+Tarea: ${this.nombreTarea()}.
 Pomodoro de ${this.trabajoMin} min, distracciones: ${this.distracciones()}.
 La persona dice que terminó la tarea: ${r === 'si' ? 'sí' : r === 'casi' ? 'casi' : 'no'}.
 Motívala y sugiere si hacer el descanso de ${this.descansoMin} min.`,
@@ -192,17 +200,17 @@ Motívala y sugiere si hacer el descanso de ${this.descansoMin} min.`,
     this.mensaje.set(texto);
   }
 
-  irFicha(id: string) {
+  irFicha(id: string): void {
     void this.router.navigate(['/detalle-examen', id]);
   }
 
-  empezarDescanso() {
+  empezarDescanso(): void {
     this.arrancar(Math.max(1, Number(this.descansoMin)) * 60, 'descanso');
     this.mood.set('descanso');
     this.mensaje.set('Descanso: bebe agua, estira y mira lejos de la pantalla.');
   }
 
-  otroPomodoro() {
+  otroPomodoro(): void {
     this.fase.set('inicio');
     this.mood.set('contento');
     this.mensaje.set('¿Otra ronda? Pulsa empezar cuando estés listo/a.');
