@@ -37,14 +37,12 @@ if (environment.recaptchaKey) {
 // IA (Firebase AI Logic con Gemini). Va después de crear firebaseApp.
 const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
 
-const MODELO = 'gemini-3.8-flash'; // Si da error, cambia el nombre por el que indique Firebase AI Logic.
-
+const MODELO = 'gemini-3.5-flash-lite';
 // Por defecto el SDK espera 3 minutos; lo subimos a 5 para documentos largos.
 const peticion = { timeout: 5 * 60 * 1000 };
 
 // Razonamiento corto: la IA contesta antes. Si el modelo se queja de "thinking", borra la línea thinkingConfig.
-const razonar = { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } };
-
+const razonar = {};
 /** Para textos cortos (los mensajes de Foco). */
 export const modeloIA = getGenerativeModel(ai, { model: MODELO, generationConfig: { ...razonar } }, peticion);
 

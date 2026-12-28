@@ -3,7 +3,7 @@
 <ion-content class="fondo-app">
   <div class="contenedor">
     <app-sesiones />
-    <app-recordatorios />
+    <app-recordatorios [permitirNuevo]="true" />
 
     <div class="resumen-avisos">
       <div class="res res-urgente"><b>{{ cuantos('urgente') }}</b><span>Urgentes</span></div>

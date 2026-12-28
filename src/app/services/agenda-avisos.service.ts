@@ -22,6 +22,37 @@ export class AgendaAvisosService {
       .sort(porFecha),
   );
 
+  /** Sin hacer y para más adelante. */
+  proximos = computed(() =>
+    this.data
+      .agenda()
+      .filter((a) => !a.hecho && a.fecha > this.hoy())
+      .sort(porFecha),
+  );
+
+  /** Devuelve false si no se ha podido guardar. */
+  async crear(texto: string, fecha: string): Promise<boolean> {
+    this.error.set('');
+    try {
+      await this.data.crearApunte(texto, fecha);
+      return true;
+    } catch (e) {
+      console.error(e);
+      this.error.set('No se pudo guardar. Revisa tu conexión.');
+      return false;
+    }
+  }
+
+  async borrar(a: Apunte): Promise<void> {
+    this.error.set('');
+    try {
+      await this.data.borrarApunte(a);
+    } catch (e) {
+      console.error(e);
+      this.error.set('No se pudo borrar.');
+    }
+  }
+
   /** Por si la app lleva abierta desde ayer. */
   actualizarHoy(): void {
     this.hoy.set(fechaISO());
