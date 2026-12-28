@@ -1,18 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { doc, getDoc } from 'firebase/firestore';
-import { getBytes, ref } from 'firebase/storage';
-import { Documento, Examen, Ficha, Tema } from '../common/models/focusstudy.model';
+
+import type { Documento, Examen, Ficha, Tema } from '../common/models/focusstudy.model';
 import { diasHasta, intentosRestantes } from '../common/utils';
-import { AuthService } from './auth.service';
+
 import { DataService } from './data.service';
-import { db, storage } from './firebase';
 import { IaService } from './ia.service';
 
 @Injectable({ providedIn: 'root' })
 export class EstudioService {
   private data = inject(DataService);
   private ia = inject(IaService);
-  private auth = inject(AuthService);
 
   private ayudaDificultad(dificultad: string): string {
     switch (dificultad) {
@@ -47,21 +44,7 @@ export class EstudioService {
 
   /** Vuelve a leer un documento ya guardado para poder enviarlo a la IA. */
   private async leerDocumento(d: Documento): Promise<File> {
-    const partes: BlobPart[] = [];
-    if (d.local) {
-      const uid = this.auth.usuario()?.uid;
-      if (!uid) throw new Error('Sin sesión');
-      const id = d.ruta.replace('archivos/', '');
-      for (let i = 0; i < (d.trozos ?? 1); i++) {
-        const s = await getDoc(doc(db, 'users', uid, 'archivos', `${id}_${i}`));
-        const datos = s.data()?.['datos'] as string | undefined;
-        if (!datos) throw new Error(`No he podido leer «${d.nombre}». Bórralo y súbelo otra vez.`);
-        partes.push(Uint8Array.from(atob(datos), (c) => c.charCodeAt(0)));
-      }
-    } else {
-      partes.push(await getBytes(ref(storage, d.ruta)));
-    }
-    return new File(partes, d.nombre, { type: d.tipo ?? this.tipoPorNombre(d.nombre) });
+    return new File(await this.data.leerArchivo(d), d.nombre, { type: d.tipo ?? this.tipoPorNombre(d.nombre) });
   }
 
   private tipoPorNombre(nombre: string): string {
@@ -108,15 +91,17 @@ ${this.instruccionesFormato(formato)}`,
     if (!r.temas?.length || !r.fichas?.length)
       throw new Error('La IA devolvió una respuesta incompleta. Inténtalo otra vez.');
     const fichas = r.fichas.map((f) => ({ ...f, opciones: f.opciones ?? [] }));
+    // La IA puede tardar minutos: se usan las tareas de ahora, no las que había al empezar.
+    const tareas = this.data.examen(e.id)?.tareas ?? e.tareas;
     const nuevas = r.temas
       .map((t) => `Repasar: ${t.titulo}`)
-      .filter((texto) => !e.tareas.some((x) => x.texto === texto))
+      .filter((texto) => !tareas.some((x) => x.texto === texto))
       .map((texto) => ({ id: crypto.randomUUID(), texto, hecha: false }));
     await this.data.actualizarExamen(e.id, {
       guia: r.temas,
       fichas,
       dificultad,
-      tareas: [...e.tareas, ...nuevas],
+      tareas: [...tareas, ...nuevas],
       intentosIA: (e.intentosIA ?? 0) + 1,
     });
     return r.temas[0].titulo;

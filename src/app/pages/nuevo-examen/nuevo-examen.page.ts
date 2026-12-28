@@ -1,25 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-  ToastController,
-} from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
-import {
-  COLORES,
-  DIFICULTADES,
-  EVALUACIONES,
-  Evaluacion,
-  FORMATOS,
-  Sesion,
-} from '../../common/models/focusstudy.model';
+import { IonButton, IonContent, IonInput, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
+
+import type { Evaluacion, Sesion } from '../../common/models/focusstudy.model';
+import { COLORES, DIFICULTADES, EVALUACIONES, FORMATOS } from '../../common/models/focusstudy.model';
 import { fechaISO, formatoFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { DataService } from '../../services/data.service';
+import { ToastService } from '../../services/toast.service';
 
 /** Si Firestore no responde a tiempo, deja de esperar y lanza un error. */
 function conTiempo<T>(promesa: Promise<T>, ms = 10000): Promise<T> {
@@ -47,7 +36,7 @@ function conTiempo<T>(promesa: Promise<T>, ms = 10000): Promise<T> {
 export class NuevoExamenPage {
   protected data = inject(DataService);
   private router = inject(Router);
-  private toast = inject(ToastController);
+  private toast = inject(ToastService);
 
   evaluaciones = EVALUACIONES;
 
@@ -79,7 +68,7 @@ export class NuevoExamenPage {
   sesiones: Sesion[] = [];
   formatoFecha = formatoFecha;
 
-  alternarDia(n: number) {
+  alternarDia(n: number): void {
     this.diasElegidos = this.diasElegidos.includes(n)
       ? this.diasElegidos.filter((d) => d !== n)
       : [...this.diasElegidos, n];
@@ -87,7 +76,7 @@ export class NuevoExamenPage {
   }
 
   /** Crea una sesión por cada día elegido, desde hoy hasta el día antes del examen. */
-  generarSesiones(cambiarHoras = false) {
+  generarSesiones(cambiarHoras = false): void {
     const horas = new Map(cambiarHoras ? [] : this.sesiones.map((s) => [s.fecha, s.hora]));
     const lista: Sesion[] = [];
     const noPuedo = new Set(this.data.plan().diasNo);
@@ -102,7 +91,7 @@ export class NuevoExamenPage {
     this.sesiones = lista;
   }
 
-  quitarSesion(s: Sesion) {
+  quitarSesion(s: Sesion): void {
     this.sesiones = this.sesiones.filter((x) => x !== s);
   }
 
@@ -115,24 +104,24 @@ export class NuevoExamenPage {
   nuevaProfesor = '';
   nuevaColor = signal(COLORES[0]);
 
-  async guardar() {
+  async guardar(): Promise<void> {
     const nueva = this.creandoAsignatura();
     if (nueva && !this.nuevaNombre.trim()) {
-      await this.aviso('Escribe el nombre de la nueva asignatura');
+      await this.toast.mostrar('Escribe el nombre de la nueva asignatura');
       return;
     }
     if ((!nueva && !this.asignaturaId) || !this.nombre.trim()) {
-      await this.aviso('Elige la asignatura y escribe el nombre del examen');
+      await this.toast.mostrar('Elige la asignatura y escribe el nombre del examen');
       return;
     }
     const peso = Number(this.peso ?? 0);
     const min = Number(this.notaMinima ?? 0);
     if (peso < 0 || peso > 100) {
-      await this.aviso('El peso debe estar entre 0 y 100 %');
+      await this.toast.mostrar('El peso debe estar entre 0 y 100 %');
       return;
     }
     if (min < 0 || min > 10) {
-      await this.aviso('La nota mínima debe estar entre 0 y 10');
+      await this.toast.mostrar('La nota mínima debe estar entre 0 y 10');
       return;
     }
     this.guardando.set(true);
@@ -140,13 +129,16 @@ export class NuevoExamenPage {
       // 1) Si la asignatura es nueva, se crea primero y se usa su id para el examen
       let asignaturaId = this.asignaturaId;
       if (nueva) {
-        asignaturaId = await conTiempo(
-          this.data.crearAsignatura({
-            nombre: this.nuevaNombre.trim(),
-            profesor: this.nuevaProfesor.trim(),
-            color: this.nuevaColor(),
-          }),
-        );
+        // Si ya existe (o el intento anterior se quedó a medias), se usa esa en vez de duplicarla
+        asignaturaId =
+          this.data.asignaturaPorNombre(this.nuevaNombre)?.id ??
+          (await conTiempo(
+            this.data.crearAsignatura({
+              nombre: this.nuevaNombre.trim(),
+              profesor: this.nuevaProfesor.trim(),
+              color: this.nuevaColor(),
+            }),
+          ));
       }
       // 2) Se crea el examen enlazado a esa asignatura
       const id = await conTiempo(
@@ -168,17 +160,15 @@ export class NuevoExamenPage {
     } catch (e) {
       console.error(e);
       if (e instanceof Error && e.message === 'tiempo-agotado') {
-        await this.aviso('Firebase no responde. Revisa que Firestore esté creado y tu conexión.');
+        await this.toast.mostrar(
+          'Firebase no responde. Revisa tu conexión y mira en «Mis exámenes» antes de volver a crearlo: puede guardarse solo al recuperarla.',
+          6000,
+        );
       } else {
-        await this.aviso('No se pudo guardar el examen');
+        await this.toast.mostrar('No se pudo guardar el examen');
       }
     } finally {
       this.guardando.set(false);
     }
-  }
-
-  private async aviso(message: string) {
-    const t = await this.toast.create({ message, duration: 3500, position: 'bottom' });
-    await t.present();
   }
 }

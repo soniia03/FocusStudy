@@ -11,12 +11,14 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
-import { EVALUACIONES, FILTROS, Filtro } from '../../common/models/focusstudy.model';
-import { fmtNota, formatoFecha } from '../../common/utils';
+
+import type { Examen } from '../../common/models/focusstudy.model';
+import { EVALUACIONES, leerFiltro } from '../../common/models/focusstudy.model';
+import { fmtNota, formatoFecha, mediaNotas, porFecha } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AsignaturaFormComponent } from '../../components/asignatura-form/asignatura-form.component';
 import { CalculadoraNotaComponent } from '../../components/calculadora-nota/calculadora-nota.component';
+import { DataService } from '../../services/data.service';
 
 const POR_DEFECTO = 2; // exámenes visibles por evaluación antes de "Ver más"
 
@@ -48,10 +50,7 @@ export class AsignaturaDetallePage {
   private query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
 
   id = computed(() => this.params().get('id') ?? '');
-  filtro = computed<Filtro>(() => {
-    const f = this.query().get('filtro') ?? 'Todos';
-    return (FILTROS as string[]).includes(f) ? (f as Filtro) : 'Todos';
-  });
+  filtro = computed(() => leerFiltro(this.query().get('filtro')));
 
   asignatura = computed(() => this.data.asignatura(this.id()));
   editando = signal(false);
@@ -59,36 +58,25 @@ export class AsignaturaDetallePage {
   expandidas = signal<Record<string, boolean>>({});
 
   // Paginación entre asignaturas (con el mismo filtro con el que entraste)
-  lista = computed(() => {
-    const f = this.filtro();
-    const todas = [...this.data.asignaturas()].sort((a, b) => a.nombre.localeCompare(b.nombre));
-    return f === 'Todos'
-      ? todas
-      : todas.filter((a) => this.data.examenes().some((e) => e.asignaturaId === a.id && e.estado === f));
-  });
+  lista = computed(() => this.data.asignaturasFiltro(this.filtro()));
   indice = computed(() => this.lista().findIndex((a) => a.id === this.id()));
 
-  examenesAsignatura = computed(() => this.data.examenes().filter((e) => e.asignaturaId === this.id()));
+  examenesAsignatura = computed(() => this.data.examenesDe(this.id()));
 
-  media = computed(() => {
-    const n = this.examenesAsignatura()
-      .filter((e) => e.notaReal !== null)
-      .map((e) => e.notaReal as number);
-    return n.length ? n.reduce((x, y) => x + y, 0) / n.length : null;
-  });
+  media = computed(() => mediaNotas(this.examenesAsignatura()));
 
-  colocada = computed(() => Object.values(this.data.horario().celdas).includes(this.id()));
+  colocada = computed(() => this.data.colocada(this.id()));
 
   fmtNota = fmtNota;
   fecha = formatoFecha;
 
-  deEvaluacion(ev: string) {
+  deEvaluacion(ev: string): Examen[] {
     return this.examenesAsignatura()
       .filter((e) => e.evaluacion === ev)
-      .sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+      .sort(porFecha);
   }
 
-  visibles(ev: string) {
+  visibles(ev: string): Examen[] {
     const l = this.deEvaluacion(ev);
     return this.expandidas()[ev] ? l : l.slice(0, POR_DEFECTO);
   }
@@ -97,11 +85,11 @@ export class AsignaturaDetallePage {
     return Math.max(0, this.deEvaluacion(ev).length - POR_DEFECTO);
   }
 
-  alternarVerMas(ev: string) {
+  alternarVerMas(ev: string): void {
     this.expandidas.update((m) => ({ ...m, [ev]: !m[ev] }));
   }
 
-  ir(delta: number) {
+  ir(delta: number): void {
     const otra = this.lista()[this.indice() + delta];
     if (!otra) return;
     this.router.navigate(['/asignatura-detalle', otra.id], {
@@ -110,7 +98,7 @@ export class AsignaturaDetallePage {
     });
   }
 
-  async eliminar() {
+  async eliminar(): Promise<void> {
     const a = this.asignatura();
     if (!a) return;
     const n = this.examenesAsignatura().length;

@@ -1,9 +1,12 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { FichaCompartida, leerCodigo } from '../../common/compartir';
+
+import type { FichaCompartida } from '../../common/compartir';
+import { leerCodigo } from '../../common/compartir';
 import { formatoFecha } from '../../common/utils';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { CompartirService } from '../../services/compartir.service';
 
 @Component({
@@ -26,7 +29,7 @@ import { CompartirService } from '../../services/compartir.service';
           />
           <button type="button" class="opcion-repaso" [disabled]="ocupado()" (click)="buscar()">Buscar</button>
           @if (error()) {
-            <p role="alert" style="color: #dc2626">{{ error() }}</p>
+            <p role="alert" style="color: var(--fs-rojo)">{{ error() }}</p>
           }
         </section>
         @if (ficha(); as f) {
@@ -64,13 +67,13 @@ export class ImportarPage implements OnInit {
     }
   }
 
-  async buscar() {
+  async buscar(): Promise<void> {
     const c = leerCodigo(this.codigo());
     if (!c) return;
     await this.intentar(async () => this.ficha.set(await this.compartir.leer(c)));
   }
 
-  async anadir(f: FichaCompartida) {
+  async anadir(f: FichaCompartida): Promise<void> {
     await this.intentar(async () => {
       const id = await this.compartir.importar(f);
       this.ficha.set(null);

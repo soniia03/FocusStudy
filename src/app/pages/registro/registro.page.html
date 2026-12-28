@@ -38,8 +38,8 @@
             <small class="pista">Es obligatorio leer los términos hasta el final para poder aceptarlos.</small>
           }
           <details style="margin:0 0 12px;font-size:13px;line-height:1.45">
-            <summary style="cursor:pointer;color:#0f766e">Leer términos y condiciones</summary>
-            <div (scroll)="comprobarLectura($event)" style="margin-top:8px;max-height:220px;overflow:auto;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+            <summary style="cursor:pointer;color:var(--fs-primario)">Leer términos y condiciones</summary>
+            <div (scroll)="comprobarLectura($event)" style="margin-top:8px;max-height:220px;overflow:auto;padding:10px;border:1px solid var(--fs-borde-fuerte);border-radius:8px">
               <p><strong>Borrador. Pendiente de revisión antes de publicar la app.</strong></p>
               <p><strong>1. Qué es FocusStudy.</strong> Es una app para organizar tus exámenes, estudiar con Pomodoro y repasar con fichas. Es una herramienta de apoyo: no garantiza ninguna nota.</p>
               <p><strong>2. Tu cuenta.</strong> Eres responsable de tu correo y tu contraseña. Debes dar datos verdaderos y no compartir tu cuenta con otras personas.</p>
@@ -61,15 +61,7 @@
           </ion-button>
         </form>
 
-        <button type="button" class="btn-google" [disabled]="cargando()" (click)="google()">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M21.35 11.1H12v2.98h5.35c-.23 1.4-1.6 4.1-5.35 4.1-3.22 0-5.85-2.67-5.85-5.95S8.78 6.28 12 6.28c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.7 14.55 2.7 12 2.7 6.98 2.7 2.9 6.78 2.9 11.8S6.98 20.9 12 20.9c5.17 0 8.6-3.63 8.6-8.75 0-.59-.07-1.04-.15-1.05z"
-            />
-          </svg>
-          Continuar con Google
-        </button>
+        <app-boton-google [desactivado]="cargando()" (pulsado)="google()" />
 
         <p class="pie-acceso">¿Ya tienes cuenta? <a class="enlace-teal fuerte" routerLink="/login">Inicia sesión</a></p>
       </section>

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonInput } from '@ionic/angular/standalone';
+
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -18,7 +19,7 @@ export class RecuperarPage {
   enviado = signal(false);
   cargando = signal(false);
 
-  async enviar() {
+  async enviar(): Promise<void> {
     if (!this.email.trim()) {
       this.error.set('Escribe tu correo.');
       return;

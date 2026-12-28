@@ -13,12 +13,15 @@ import {
   IonToolbar,
   IonTitle,
   IonButtons,
-  ToastController,
 } from '@ionic/angular/standalone';
-import { DataService } from '../../services/data.service';
-import { HORARIO_DEFECTO, Horario } from '../../common/models/focusstudy.model';
-import { Fila, generarFilas } from '../../common/utils';
+
+import type { Asignatura, Horario } from '../../common/models/focusstudy.model';
+import { HORARIO_DEFECTO } from '../../common/models/focusstudy.model';
+import type { Fila } from '../../common/utils';
+import { generarFilas } from '../../common/utils';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { DataService } from '../../services/data.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-horario',
@@ -43,7 +46,7 @@ import { AppHeaderComponent } from '../../components/app-header/app-header.compo
 export class HorarioPage {
   protected data = inject(DataService);
   private sheet = inject(ActionSheetController);
-  private toast = inject(ToastController);
+  private toast = inject(ToastService);
 
   dias = ['L', 'M', 'X', 'J', 'V'];
   nombresDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -59,23 +62,23 @@ export class HorarioPage {
   configAbierta = signal(false);
   cfg: Horario = { ...HORARIO_DEFECTO };
 
-  abrirConfig() {
+  abrirConfig(): void {
     this.cfg = { ...this.data.horario() };
     this.configAbierta.set(true);
   }
 
-  async guardarConfig() {
+  async guardarConfig(): Promise<void> {
     const c = this.cfg;
     if (!c.inicio || !c.fin || c.fin <= c.inicio) {
-      await this.aviso('La hora de fin debe ser posterior a la de inicio');
+      await this.toast.mostrar('La hora de fin debe ser posterior a la de inicio');
       return;
     }
     if (!c.duracion || c.duracion < 10) {
-      await this.aviso('La duración de cada clase debe ser de al menos 10 minutos');
+      await this.toast.mostrar('La duración de cada clase debe ser de al menos 10 minutos');
       return;
     }
     if (c.recreo && (!c.recreoInicio || !c.recreoFin || c.recreoFin <= c.recreoInicio)) {
-      await this.aviso('Revisa las horas del recreo');
+      await this.toast.mostrar('Revisa las horas del recreo');
       return;
     }
     try {
@@ -83,7 +86,7 @@ export class HorarioPage {
       this.configAbierta.set(false);
     } catch (e) {
       console.error(e);
-      await this.aviso('No se pudo guardar la configuración');
+      await this.toast.mostrar('No se pudo guardar la configuración');
     }
   }
 
@@ -91,15 +94,15 @@ export class HorarioPage {
     return `${dia}|${f.ini}`;
   }
 
-  asignaturaDe(dia: string, f: Fila) {
+  asignaturaDe(dia: string, f: Fila): Asignatura | undefined {
     const id = this.data.horario().celdas[this.clave(dia, f)];
     return id ? this.data.asignatura(id) : undefined;
   }
 
-  async elegirCelda(dia: string, f: Fila) {
+  async elegirCelda(dia: string, f: Fila): Promise<void> {
     const asigs = this.data.asignaturas();
     if (!asigs.length) {
-      await this.aviso('Primero crea una asignatura (en "Mis asignaturas" o al crear un examen)');
+      await this.toast.mostrar('Primero crea una asignatura (en "Mis asignaturas" o al crear un examen)');
       return;
     }
     const k = this.clave(dia, f);
@@ -123,12 +126,7 @@ export class HorarioPage {
       await this.data.guardarHorario({ ...h, celdas });
     } catch (e) {
       console.error(e);
-      await this.aviso('No se pudo guardar el horario');
+      await this.toast.mostrar('No se pudo guardar el horario');
     }
-  }
-
-  private async aviso(message: string) {
-    const t = await this.toast.create({ message, duration: 2600, position: 'bottom' });
-    await t.present();
   }
 }

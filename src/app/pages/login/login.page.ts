@@ -2,13 +2,15 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonInput, IonInputPasswordToggle } from '@ionic/angular/standalone';
+
+import { BotonGoogleComponent } from '../../components/boton-google/boton-google.component';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   standalone: true,
-  imports: [FormsModule, RouterLink, IonContent, IonInput, IonInputPasswordToggle, IonButton],
+  imports: [FormsModule, RouterLink, IonContent, IonInput, IonInputPasswordToggle, IonButton, BotonGoogleComponent],
 })
 export class LoginPage {
   private auth = inject(AuthService);
@@ -19,7 +21,7 @@ export class LoginPage {
   error = signal('');
   cargando = signal(false);
 
-  async google() {
+  async google(): Promise<void> {
     this.error.set('');
     this.cargando.set(true);
     try {
@@ -32,7 +34,7 @@ export class LoginPage {
     }
   }
 
-  async entrar() {
+  async entrar(): Promise<void> {
     if (!this.email.trim() || !this.password) {
       this.error.set('Escribe tu correo y tu contraseña.');
       return;

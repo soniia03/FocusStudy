@@ -25,7 +25,7 @@
       <h3>¿Cómo estás hoy?</h3>
       <div class="animos">
         @for (a of animos; track a.id) {
-          <button type="button" [class.activo]="data.animo().actual === a.id" (click)="elegirAnimo(a.id)">
+          <button type="button" [class.activo]="animoHoy() === a.id" (click)="elegirAnimo(a.id)">
             <b>{{ a.emoji }}</b>{{ a.texto }}
           </button>
         }
@@ -95,7 +95,7 @@
   </div>
 
   @if (viendoFoto()) {
-    <div class="visor" (click)="viendoFoto.set(false)" role="dialog" aria-label="Foto de perfil">
+    <div class="visor" tabindex="0" (click)="viendoFoto.set(false)" (keydown.escape)="viendoFoto.set(false)" role="dialog" aria-label="Foto de perfil">
       <img [src]="auth.perfil()?.foto" alt="Foto de perfil" />
     </div>
   }

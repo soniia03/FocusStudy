@@ -1,4 +1,6 @@
 import { Component, inject, input } from '@angular/core';
+
+import { etiquetaDia } from '../../common/utils';
 import { AgendaAvisosService } from '../../services/agenda-avisos.service';
 
 /** Recordatorios de la agenda: lo de hoy y lo que se te ha pasado. */
@@ -9,8 +11,8 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
   styles: [
     `
       .rec {
-        background: #fff;
-        border: 1px solid #e2e8f0;
+        background: var(--fs-tarjeta);
+        border: 1px solid var(--fs-borde);
         border-radius: 16px;
         padding: 14px 16px;
         margin-bottom: 16px;
@@ -18,7 +20,7 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
       h3 {
         margin: 0 0 8px;
         font-size: 16px;
-        color: #111c3d;
+        color: var(--fs-texto);
       }
       ul {
         list-style: none;
@@ -27,23 +29,23 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
       }
       li {
         padding: 10px 0;
-        border-top: 1px solid #e2e8f0;
-        border-left: 4px solid #2563eb;
+        border-top: 1px solid var(--fs-borde);
+        border-left: 4px solid var(--fs-primario);
         padding-left: 10px;
         margin-top: 8px;
       }
       li.atrasada {
-        border-left-color: #dc2626;
+        border-left-color: var(--fs-rojo);
       }
       .info strong {
         display: block;
-        color: #111c3d;
+        color: var(--fs-texto);
       }
       .info small {
-        color: #64748b;
+        color: var(--fs-gris);
       }
       li.atrasada .info small {
-        color: #dc2626;
+        color: var(--fs-rojo);
       }
       .acciones {
         display: flex;
@@ -54,17 +56,17 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
       }
       button {
         padding: 8px 12px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--fs-borde-fuerte);
         border-radius: 10px;
-        background: #fff;
-        color: #111c3d;
+        background: var(--fs-tarjeta);
+        color: var(--fs-texto);
         font-size: 14px;
         cursor: pointer;
       }
       button.ok {
-        background: #16a34a;
-        border-color: #16a34a;
-        color: #fff;
+        background: var(--fs-verde);
+        border-color: var(--fs-verde);
+        color: var(--fs-sobre-color);
         font-weight: 600;
       }
       .otro {
@@ -72,21 +74,23 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
         align-items: center;
         gap: 6px;
         font-size: 14px;
-        color: #475569;
+        color: var(--fs-gris);
       }
       .otro input {
+        background: var(--fs-tarjeta);
+        color: var(--fs-texto);
         padding: 6px 8px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--fs-borde-fuerte);
         border-radius: 10px;
         font-size: 14px;
       }
       .vacio {
         margin: 0;
-        color: #64748b;
+        color: var(--fs-gris);
         font-size: 14px;
       }
       .error {
-        color: #dc2626;
+        color: var(--fs-rojo);
         font-size: 14px;
       }
     `,
@@ -106,7 +110,7 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
             <li [class.atrasada]="a.fecha < avisos.hoy()">
               <div class="info">
                 <strong>{{ a.texto }}</strong>
-                <small>{{ a.fecha === avisos.hoy() ? 'Para hoy' : 'Se te pasó · ' + avisos.etiqueta(a.fecha) }}</small>
+                <small>{{ a.fecha === avisos.hoy() ? 'Para hoy' : 'Se te pasó · ' + etiqueta(a.fecha) }}</small>
               </div>
               <div class="acciones">
                 <button type="button" class="ok" (click)="avisos.hecha(a)">✓ Hecha</button>
@@ -125,6 +129,7 @@ import { AgendaAvisosService } from '../../services/agenda-avisos.service';
 })
 export class RecordatoriosComponent {
   protected avisos = inject(AgendaAvisosService);
+  protected etiqueta = etiquetaDia;
   /** En la campana no se enseña el recuadro si no hay nada pendiente. */
   ocultarVacio = input(false);
 

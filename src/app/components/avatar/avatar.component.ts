@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+
 import { AuthService } from '../../services/auth.service';
 
 /** Foto de perfil del usuario. Se actualiza sola en todas las pantallas. */
@@ -19,7 +20,7 @@ import { AuthService } from '../../services/auth.service';
       .av {
         border-radius: 50%;
         overflow: hidden;
-        background: #e2e8f0;
+        background: var(--fs-teal-claro);
         color: #0f1b3d;
         display: flex;
         align-items: center;

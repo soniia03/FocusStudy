@@ -1,6 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
+
+import type { Examen } from '../../common/models/focusstudy.model';
 import { DataService } from '../../services/data.service';
-import { Examen } from '../../common/models/focusstudy.model';
 
 const PLANTILLAS: Record<string, string[]> = {
   General: ['Leer el tema', 'Hacer un resumen', 'Hacer ejercicios', 'Simulacro de examen'],
@@ -32,11 +33,11 @@ const PLANTILLAS: Record<string, string[]> = {
         align-items: center;
         gap: 8px;
         margin: 14px 0;
-        color: var(--fs-texto, #0f1b3d);
+        color: var(--fs-texto);
       }
       button {
-        border: 1px solid var(--fs-borde, #cbd5e1);
-        background: var(--fs-tarjeta, #fff);
+        border: 1px solid var(--fs-borde);
+        background: var(--fs-tarjeta);
         color: inherit;
         border-radius: 999px;
         padding: 6px 12px;
@@ -55,7 +56,7 @@ export class PlantillasChecklistComponent {
   guardando = signal(false);
   mensaje = signal('');
 
-  async anadir(nombre: string) {
+  async anadir(nombre: string): Promise<void> {
     const e = this.examen();
     const ya = new Set(e.tareas.map((t) => t.texto.toLowerCase()));
     const nuevas = PLANTILLAS[nombre]

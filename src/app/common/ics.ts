@@ -1,4 +1,4 @@
-import { Examen } from './models/focusstudy.model';
+import type { Examen } from './models/focusstudy.model';
 import { fechaISO, parseFecha } from './utils';
 
 /** Días antes del examen en los que se avisa (calendario y notificaciones del móvil). */

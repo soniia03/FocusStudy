@@ -2,8 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+
 import { crearIcs } from '../common/ics';
-import { Examen } from '../common/models/focusstudy.model';
+import type { Examen } from '../common/models/focusstudy.model';
+
 import { DataService } from './data.service';
 
 @Injectable({ providedIn: 'root' })

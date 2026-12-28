@@ -1,10 +1,12 @@
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import type { OnDestroy } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { Ficha } from '../../common/models/focusstudy.model';
+
+import type { Ficha } from '../../common/models/focusstudy.model';
 import { responderFicha } from '../../common/repaso';
-import { fmtNota } from '../../common/utils';
+import { fmtNota, formatoReloj } from '../../common/utils';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { DataService } from '../../services/data.service';
 import { RegistroService } from '../../services/registro.service';
 
@@ -31,7 +33,7 @@ interface Pregunta {
         font-size: 28px;
         font-weight: 700;
         padding: 8px;
-        background: var(--fs-tarjeta, #fff);
+        background: var(--fs-tarjeta);
         border-radius: 12px;
       }
       textarea {
@@ -50,7 +52,7 @@ interface Pregunta {
       <div class="contenedor">
         @if (examen(); as e) {
           @if (!e.fichas?.length) {
-            <p class="vacio">Este examen todavía no tiene fichas. Créalas con «Estudiar con Pomodoro».</p>
+            <p class="vacio">Este examen todavía no tiene fichas. Créalas en su ficha con «Crear guía y fichas».</p>
           } @else if (e.estado !== 'En preparación') {
             <p class="vacio">La ficha de este examen ya está cerrada.</p>
           } @else if (fase() === 'inicio') {
@@ -143,7 +145,7 @@ export class SimulacroPage implements OnDestroy {
   private registro = inject(RegistroService);
   private id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
-  examen = computed(() => this.data.examenes().find((e) => e.id === this.id));
+  examen = computed(() => this.data.examen(this.id));
   elegidos = signal(0);
   minutos = computed(() => this.elegidos() || this.examen()?.duracionMin || 60);
   fase = signal<'inicio' | 'haciendo' | 'fin'>('inicio');
@@ -154,11 +156,7 @@ export class SimulacroPage implements OnDestroy {
   private fin = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
 
-  reloj = computed(() => {
-    const s = this.restante();
-    const mm = String(Math.floor(s / 60)).padStart(2, '0');
-    return `${mm}:${String(s % 60).padStart(2, '0')}`;
-  });
+  reloj = computed(() => formatoReloj(this.restante()));
   sinCorregir = computed(() => this.preguntas().filter((p) => p.acierto === null).length);
   aciertos = computed(() => this.preguntas().filter((p) => p.acierto).length);
   nota = computed(() => fmtNota((10 * this.aciertos()) / Math.max(1, this.preguntas().length)));
@@ -167,7 +165,7 @@ export class SimulacroPage implements OnDestroy {
     this.parar();
   }
 
-  empezar() {
+  empezar(): void {
     const fichas = [...(this.examen()?.fichas ?? [])];
     for (let i = fichas.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -184,12 +182,12 @@ export class SimulacroPage implements OnDestroy {
     }, 1000);
   }
 
-  cambiar(n: number, cambios: Partial<Pregunta>) {
+  cambiar(n: number, cambios: Partial<Pregunta>): void {
     this.preguntas.update((l) => l.map((p, i) => (i === n ? { ...p, ...cambios } : p)));
   }
 
   /** Entrega: las tipo test se corrigen solas (en blanco = fallo). */
-  terminar() {
+  terminar(): void {
     if (this.fase() !== 'haciendo') return;
     this.parar();
     this.fase.set('fin');
@@ -203,7 +201,7 @@ export class SimulacroPage implements OnDestroy {
     this.guardar(test.filter((p) => p.acierto !== null));
   }
 
-  corregir(n: number, acierto: boolean) {
+  corregir(n: number, acierto: boolean): void {
     this.cambiar(n, { acierto });
     this.guardar([this.preguntas()[n]]);
   }

@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter, map } from 'rxjs';
 import {
   IonContent,
   IonHeader,
@@ -14,6 +13,8 @@ import {
   IonMenuToggle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { filter, map } from 'rxjs';
+
 import { AuthService } from '../../services/auth.service';
 import { AvatarComponent } from '../avatar/avatar.component';
 
@@ -74,7 +75,7 @@ export class MenuComponent {
     return [];
   });
 
-  async salir() {
+  async salir(): Promise<void> {
     await this.auth.salir();
     await this.router.navigate(['/login'], { replaceUrl: true });
   }

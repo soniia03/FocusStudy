@@ -1,8 +1,13 @@
 export type Estado = 'En preparación' | 'En espera' | 'Finalizado';
 export type Filtro = 'Todos' | Estado;
 
-export const ESTADOS: Estado[] = ['En preparación', 'En espera', 'Finalizado'];
+const ESTADOS: Estado[] = ['En preparación', 'En espera', 'Finalizado'];
 export const FILTROS: Filtro[] = ['Todos', ...ESTADOS];
+
+/** Convierte un texto de la URL en un filtro válido. */
+export function leerFiltro(f: string | null): Filtro {
+  return FILTROS.find((x) => x === f) ?? 'Todos';
+}
 
 export const EVALUACIONES = [
   '1ª Evaluación',

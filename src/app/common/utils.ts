@@ -1,4 +1,4 @@
-import { Horario } from './models/focusstudy.model';
+import type { Examen, Horario } from './models/focusstudy.model';
 
 export function hoy(): Date {
   const d = new Date();
@@ -120,8 +120,21 @@ export function fechaISO(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
-const NOMBRES_MES = [
+/** Fecha yyyy-mm-dd más (o menos) unos días. */
+export function sumarDias(fecha: string, n: number): string {
+  const d = parseFecha(fecha)!;
+  d.setDate(d.getDate() + n);
+  return fechaISO(d);
+}
+
+/** "viernes, 8 de enero" */
+export function etiquetaDia(f: string): string {
+  const d = parseFecha(f);
+  if (!d) return 'sin fecha';
+  return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+export const MESES = [
   'enero',
   'febrero',
   'marzo',
@@ -136,45 +149,39 @@ const NOMBRES_MES = [
   'diciembre',
 ];
 
-/** Busca el día en un texto ("mañana", "el viernes", "el 23", "3/1", "8 de enero"). Null si no lo dice. */
-export function detectarFecha(texto: string, desde: Date = new Date()): string | null {
-  const t = texto
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-  const base = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate());
-  const sumar = (n: number) => fechaISO(new Date(base.getFullYear(), base.getMonth(), base.getDate() + n));
-  // Fecha sin año: si ya ha pasado, es del año que viene
-  const conMes = (dia: number, mes: number, anio?: number): string | null => {
-    let d = new Date(anio ?? base.getFullYear(), mes, dia);
-    if (anio === undefined && d < base) d = new Date(base.getFullYear() + 1, mes, dia);
-    return d.getDate() === dia && d.getMonth() === mes ? fechaISO(d) : null;
-  };
-
-  const larga = t.match(new RegExp(`\\b(\\d{1,2}) de (${NOMBRES_MES.join('|')})(?: de (\\d{4}))?`));
-  if (larga) return conMes(+larga[1], NOMBRES_MES.indexOf(larga[2]), larga[3] ? +larga[3] : undefined);
-
-  const corta = t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/);
-  if (corta) return conMes(+corta[1], +corta[2] - 1, corta[3] ? +corta[3] : undefined);
-
-  if (/\bpasado manana\b/.test(t)) return sumar(2);
-  if (/\bmanana\b(?! por)/.test(t.replace(/\b(por|de) la manana\b/g, ''))) return sumar(1);
-  if (/\bhoy\b/.test(t)) return sumar(0);
-
-  const semana = DIAS_SEMANA.findIndex((d) => new RegExp(`\\b${d}\\b`).test(t));
-  if (semana >= 0) return sumar((semana - base.getDay() + 7) % 7 || 7);
-
-  // "el 23" o "día 23": este mes o, si ya pasó, el siguiente
-  const suelto = t.match(/\b(?:el|dia) (\d{1,2})\b/);
-  if (suelto) {
-    const dia = +suelto[1];
-    for (let i = 0; i < 3; i++) {
-      const d = new Date(base.getFullYear(), base.getMonth() + i, dia);
-      if (d.getDate() === dia && d >= base) return fechaISO(d);
-    }
-  }
-  return null;
+/** "Enero 2027" */
+export function nombreMes(d: Date): string {
+  const mes = MESES[d.getMonth()];
+  return `${mes[0].toUpperCase()}${mes.slice(1)} ${d.getFullYear()}`;
 }
+
+/** Para ordenar por fecha; lo que no tiene fecha va al final. */
+export function porFecha(a: { fecha: string }, b: { fecha: string }): number {
+  return (a.fecha || '9999').localeCompare(b.fecha || '9999');
+}
+
+/** Segundos en formato mm:ss. */
+export function formatoReloj(segundos: number): string {
+  const s = Math.max(0, segundos);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Contenido de un archivo en base64 (sin la cabecera "data:"). */
+export function leerBase64(archivo: Blob): Promise<string> {
+  return new Promise((ok, mal) => {
+    const lector = new FileReader();
+    lector.onload = () => ok(String(lector.result).split(',')[1] ?? '');
+    lector.onerror = () => mal(lector.error);
+    lector.readAsDataURL(archivo);
+  });
+}
+
+/** Media de las notas reales (null si aún no hay ninguna). */
+export function mediaNotas(examenes: Pick<Examen, 'notaReal'>[]): number | null {
+  const n = examenes.map((e) => e.notaReal).filter((x): x is number => x !== null);
+  return n.length ? n.reduce((x, y) => x + y, 0) / n.length : null;
+}
+
 /**
  * Cuántas veces en total se puede usar la IA para crear el estudio de un examen.
  * Cuanto más cerca está el examen, menos intentos: ya toca repasar con lo que tienes.

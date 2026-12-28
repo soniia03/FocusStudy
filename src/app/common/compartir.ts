@@ -1,4 +1,4 @@
-import { Examen, Ficha, Tema } from './models/focusstudy.model';
+import type { Examen, Ficha, Tema } from './models/focusstudy.model';
 
 /** Lo que viaja al compartir: nunca notas, apuntes personales, documentos ni tus fallos. */
 export interface FichaCompartida {

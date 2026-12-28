@@ -1,108 +1,9 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore';
-import { AuthService } from '../../services/auth.service';
-import { db } from '../../services/firebase';
+import { Component, computed, inject, signal } from '@angular/core';
 
-interface Apunte {
-  id: string;
-  texto: string;
-  fecha: string; // yyyy-mm-dd
-  hecho: boolean;
-}
-
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MESES = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
-
-const iso = (d: Date): string =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-/** Minúsculas y sin tildes, pero con la misma longitud (para poder recortar el texto original). */
-const sinTildes = (s: string): string =>
-  s
-    .toLowerCase()
-    .replace(/[áàä]/g, 'a')
-    .replace(/[éèë]/g, 'e')
-    .replace(/[íìï]/g, 'i')
-    .replace(/[óòö]/g, 'o')
-    .replace(/[úùü]/g, 'u');
-
-/**
- * Entiende frases como "el viernes repasar el tema 3".
- * Reconoce: hoy, mañana, pasado mañana, días de la semana, "el 23" y "8 de enero".
- * Si no dice ningún día, pone hoy.
- */
-export function entenderAgenda(entrada: string, base: Date): { texto: string; fecha: string; detectada: boolean } {
-  const hoyD = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-  const n = sinTildes(entrada);
-  const dia = (d: Date, mas: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + mas);
-  let fecha: Date | null = null;
-  let m: RegExpExecArray | null;
-  let trozo: [number, number] | null = null;
-
-  const marca = (r: RegExpExecArray) => {
-    trozo = [r.index, r.index + r[0].length];
-  };
-
-  if ((m = new RegExp(`\\b(\\d{1,2})\\s+de\\s+(${MESES.join('|')})(?:\\s+(?:de\\s+)?(\\d{4}))?\\b`).exec(n))) {
-    const d = Number(m[1]);
-    const mes = MESES.indexOf(m[2]);
-    const anio = m[3] ? Number(m[3]) : hoyD.getFullYear();
-    let f = new Date(anio, mes, d);
-    if (f.getMonth() === mes) {
-      if (!m[3] && f < hoyD) f = new Date(anio + 1, mes, d);
-      fecha = f;
-      marca(m);
-    }
-  } else if ((m = /\bpasado\s+ma[ñn]ana\b/.exec(n))) {
-    fecha = dia(hoyD, 2);
-    marca(m);
-  } else if ((m = /(?<!la\s)(?<!esta\s)\bma[ñn]ana\b/.exec(n))) {
-    fecha = dia(hoyD, 1);
-    marca(m);
-  } else if ((m = /\bhoy\b/.exec(n))) {
-    fecha = hoyD;
-    marca(m);
-  } else if (
-    (m = /\b(?:(?:el|este)\s+)?(?:(proximo)\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.exec(n))
-  ) {
-    const objetivo = DIAS.map(sinTildes).indexOf(m[2]);
-    let diff = (objetivo - hoyD.getDay() + 7) % 7;
-    if (diff === 0 && m[1]) diff = 7;
-    fecha = dia(hoyD, diff);
-    marca(m);
-  } else if ((m = /\bel\s+(\d{1,2})\b(?!\s*(?:de\b|:|h\b|horas))/.exec(n))) {
-    const d = Number(m[1]);
-    if (d >= 1 && d <= 31) {
-      for (let k = 0; k < 13 && !fecha; k++) {
-        const f = new Date(hoyD.getFullYear(), hoyD.getMonth() + k, d);
-        if (f.getDate() === d && f >= hoyD) fecha = f;
-      }
-      if (fecha) marca(m);
-    }
-  }
-
-  if (!fecha || !trozo) return { texto: entrada.trim(), fecha: iso(hoyD), detectada: false };
-  const [a, b] = trozo as [number, number];
-  let texto = (entrada.slice(0, a) + ' ' + entrada.slice(b)).replace(/\s+/g, ' ').trim();
-  texto = texto
-    .replace(/^(?:para|de|que)\s+/i, '')
-    .replace(/^[,;:.\-\s]+|[,;:\-\s]+$/g, '')
-    .trim();
-  return { texto: texto || entrada.trim(), fecha: iso(fecha), detectada: true };
-}
+import { entenderAgenda } from '../../common/agenda';
+import type { Apunte } from '../../common/models/focusstudy.model';
+import { etiquetaDia, porFecha } from '../../common/utils';
+import { DataService } from '../../services/data.service';
 
 @Component({
   selector: 'app-agenda',
@@ -121,18 +22,18 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
       }
       input {
         padding: 10px 12px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--fs-borde-fuerte);
         border-radius: 10px;
         font-size: 15px;
-        background: #fff;
-        color: #111c3d;
+        background: var(--fs-tarjeta);
+        color: var(--fs-texto);
       }
       .btn {
         padding: 10px 16px;
         border: 0;
         border-radius: 10px;
-        background: #111c3d;
-        color: #fff;
+        background: var(--fs-cta);
+        color: var(--fs-cta-texto);
         font-weight: 600;
         cursor: pointer;
       }
@@ -146,7 +47,7 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
         align-items: center;
         gap: 8px;
         padding: 8px 0;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--fs-borde);
       }
       .lista .texto {
         flex: 1;
@@ -168,10 +69,10 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
       .pista {
         display: block;
         margin: 4px 0;
-        color: #0f766e;
+        color: var(--fs-primario);
       }
       .error {
-        color: #dc2626;
+        color: var(--fs-rojo);
       }
     `,
   ],
@@ -245,9 +146,8 @@ export function entenderAgenda(entrada: string, base: Date): { texto: string; fe
   `,
 })
 export class AgendaComponent {
-  private auth = inject(AuthService);
+  private data = inject(DataService);
 
-  apuntes = signal<Apunte[]>([]);
   entrada = signal('');
   /** Día elegido a mano: si está puesto, manda sobre el que entiende el texto. */
   fechaManual = signal('');
@@ -257,59 +157,26 @@ export class AgendaComponent {
   fechaFinal = computed(() => this.fechaManual() || this.entendido().fecha);
 
   pendientes = computed(() =>
-    this.apuntes()
+    this.data
+      .agenda()
       .filter((a) => !a.hecho)
-      .sort((a, b) => a.fecha.localeCompare(b.fecha)),
+      .sort(porFecha),
   );
   hechos = computed(() =>
-    this.apuntes()
+    this.data
+      .agenda()
       .filter((a) => a.hecho)
-      .sort((a, b) => b.fecha.localeCompare(a.fecha)),
+      .sort((a, b) => porFecha(b, a)),
   );
 
-  constructor() {
-    // Se suscribe a la agenda del usuario que ha iniciado sesión.
-    effect((onCleanup) => {
-      const u = this.auth.usuario();
-      if (!u) {
-        this.apuntes.set([]);
-        return;
-      }
-      const off = onSnapshot(
-        collection(db, 'users', u.uid, 'agenda'),
-        (s) =>
-          this.apuntes.set(
-            s.docs.map((d) => ({
-              id: d.id,
-              texto: d.data()['texto'] ?? '',
-              fecha: d.data()['fecha'] ?? '',
-              hecho: !!d.data()['hecho'],
-            })),
-          ),
-        (e) => console.error('agenda', e),
-      );
-      onCleanup(off);
-    });
-  }
+  protected etiqueta = etiquetaDia;
 
-  etiqueta(f: string): string {
-    const [y, m, d] = f.split('-').map(Number);
-    if (!y || !m || !d) return 'sin fecha';
-    return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  }
-
-  async anadir() {
-    const u = this.auth.usuario();
+  async anadir(): Promise<void> {
     const texto = this.entendido().texto;
-    if (!u || !this.entrada().trim() || !texto) return;
+    if (!texto) return;
     this.error.set('');
     try {
-      await addDoc(collection(db, 'users', u.uid, 'agenda'), {
-        texto,
-        fecha: this.fechaFinal(),
-        hecho: false,
-        creado: Date.now(),
-      });
+      await this.data.crearApunte(texto, this.fechaFinal());
       this.entrada.set('');
       this.fechaManual.set('');
     } catch (e) {
@@ -318,20 +185,19 @@ export class AgendaComponent {
     }
   }
 
-  async alternar(a: Apunte) {
+  async alternar(a: Apunte): Promise<void> {
     await this.cambiar(a, { hecho: !a.hecho });
   }
 
-  async cambiarFecha(a: Apunte, fecha: string) {
+  async cambiarFecha(a: Apunte, fecha: string): Promise<void> {
     if (!fecha) return;
     await this.cambiar(a, { fecha });
   }
 
-  async borrar(a: Apunte) {
-    const u = this.auth.usuario();
-    if (!u) return;
+  async borrar(a: Apunte): Promise<void> {
+    this.error.set('');
     try {
-      await deleteDoc(doc(db, 'users', u.uid, 'agenda', a.id));
+      await this.data.borrarApunte(a);
     } catch (e) {
       console.error(e);
       this.error.set('No se pudo borrar.');
@@ -339,10 +205,9 @@ export class AgendaComponent {
   }
 
   private async cambiar(a: Apunte, cambios: Partial<Apunte>) {
-    const u = this.auth.usuario();
-    if (!u) return;
+    this.error.set('');
     try {
-      await updateDoc(doc(db, 'users', u.uid, 'agenda', a.id), { ...cambios });
+      await this.data.cambiarApunte(a, cambios);
     } catch (e) {
       console.error(e);
       this.error.set('No se pudo guardar el cambio.');

@@ -74,8 +74,7 @@
         }
 
         <section>
-          <div class="fila"><h3>Tu repaso</h3><span>{{ progreso() }} %</span></div>
-          <ion-progress-bar [value]="progreso() / 100"></ion-progress-bar>
+          <div class="fila"><h3>Tu repaso</h3><app-anillo [valor]="progreso()" role="img" [attr.aria-label]="'Repaso: ' + progreso() + ' %'">{{ progreso() }}%</app-anillo></div>
           <ul class="tareas">
             @for (t of examen()!.tareas; track t.id) {
               <li [class.hoy]="editable() && t.id === tareaHoy()?.id" [class.hecha]="t.hecha">

@@ -1,0 +1,15 @@
+{
+  "name": "FocusStudy",
+  "short_name": "FocusStudy",
+  "description": "Panel de preparación académica",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f1b3d",
+  "theme_color": "#0f1b3d",
+  "icons": [
+    { "src": "assets/icon/favicon.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "assets/image/logo_icono.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}

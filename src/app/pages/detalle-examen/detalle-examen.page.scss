@@ -25,7 +25,7 @@ h3 { margin: 0 0 10px; font-size: 1.2rem; font-weight: 800; }
 .x { min-width: 44px; min-height: 44px; background: none; border: 0; color: var(--fs-rojo); font-size: 1.2rem; }
 .b { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 8px 0; padding: 0 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .b:disabled { opacity: 0.5; }
-.b-marca { background: var(--fs-marca); color: #fff; }
+.b-marca { background: var(--fs-cta); color: var(--fs-cta-texto); }
 .b-teal { background: var(--fs-teal-claro); color: #0f1b3d; }
 .b-suave { background: var(--fs-suave); color: var(--fs-suave-texto); }
 .b-borrar { background: none; color: var(--fs-rojo); }
